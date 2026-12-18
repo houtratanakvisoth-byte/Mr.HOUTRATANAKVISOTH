@@ -31,8 +31,14 @@ async function portfolio() {
 }
 
 async function admin(token: string) {
-  const [member] = await request(rest + 'cv_admins?select=id', token);
-  if (!member) throw new Error('Access denied');
+  const [account, [member]] = await Promise.all([
+    request('/auth/v1/user', token),
+    request(rest + 'cv_admins?select=id', token),
+  ]);
+  if (!member || member.id !== account.id || !account.email_confirmed_at ||
+      account.email?.toLowerCase() !== 'houtratanakvisoth@gmail.com') {
+    throw new Error('Access denied');
+  }
   return { username: 'Administrator', role: 'admin' };
 }
 
