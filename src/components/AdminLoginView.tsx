@@ -1,3 +1,4 @@
+import { blogApi } from '../cloud';
 import React, { useState, useEffect } from 'react';
 import { Lock, ShieldCheck, ArrowLeft, KeyRound, Loader2 } from 'lucide-react';
 import { AuthUser } from '../types';
@@ -33,7 +34,7 @@ export const AdminLoginView: React.FC<AdminLoginViewProps> = ({
     }
 
     let cancelled = false;
-    fetch('/api/auth/status')
+    blogApi('/api/auth/status')
       .then((res) => res.json())
       .then((data) => {
         if (!cancelled) {
@@ -68,7 +69,7 @@ export const AdminLoginView: React.FC<AdminLoginViewProps> = ({
     setSubmitting(true);
     try {
       const endpoint = setupRequired ? '/api/auth/setup' : '/api/auth/login';
-      const res = await fetch(endpoint, {
+      const res = await blogApi(endpoint, {
         method: 'POST',
         headers: { 'Content-Type': 'application/json' },
         body: JSON.stringify({ username: username.trim(), password }),
@@ -148,15 +149,15 @@ export const AdminLoginView: React.FC<AdminLoginViewProps> = ({
 
               <div>
                 <label className="block text-xs font-black text-slate-900 dark:text-slate-200 mb-1 uppercase tracking-wide">
-                  Administrator Username
+                  Administrator Email
                 </label>
                 <input
-                  type="text"
+                  type="email"
                   required
                   autoComplete="username"
                   value={username}
                   onChange={(e) => setUsername(e.target.value)}
-                  placeholder="admin"
+                  placeholder="name@example.com"
                   className="w-full rounded-xl border-2 border-slate-900 bg-amber-50/40 px-3.5 py-2.5 text-xs font-semibold text-slate-900 shadow-[2px_2px_0px_0px_#18181b] focus:bg-white focus:outline-none dark:border-slate-700 dark:bg-slate-900 dark:text-slate-100"
                 />
               </div>

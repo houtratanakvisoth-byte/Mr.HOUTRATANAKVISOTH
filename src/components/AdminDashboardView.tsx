@@ -1,3 +1,4 @@
+import { blogApi } from '../cloud';
 import React, { useState, useEffect, useCallback } from 'react';
 import {
   Shield,
@@ -79,7 +80,7 @@ export const AdminDashboardView: React.FC<AdminDashboardViewProps> = ({
     setLoading(true);
     setError('');
     try {
-      const res = await fetch('/api/admin/overview', {
+      const res = await blogApi('/api/admin/overview', {
         headers: { Authorization: `Bearer ${authToken}` },
       });
       if (res.status === 401 || res.status === 403) {
@@ -115,7 +116,7 @@ export const AdminDashboardView: React.FC<AdminDashboardViewProps> = ({
     setSavingProfile(true);
     setError('');
     try {
-      const res = await fetch('/api/admin/profile', {
+      const res = await blogApi('/api/admin/profile', {
         method: 'PUT',
         headers: {
           'Content-Type': 'application/json',
@@ -178,7 +179,7 @@ export const AdminDashboardView: React.FC<AdminDashboardViewProps> = ({
     try {
       const url = editingPostId ? `/api/admin/posts/${editingPostId}` : '/api/admin/posts';
       const method = editingPostId ? 'PUT' : 'POST';
-      const res = await fetch(url, {
+      const res = await blogApi(url, {
         method,
         headers: {
           'Content-Type': 'application/json',
@@ -211,7 +212,7 @@ export const AdminDashboardView: React.FC<AdminDashboardViewProps> = ({
   const handleDeletePost = async (postId: string) => {
     setError('');
     try {
-      const res = await fetch(`/api/admin/posts/${postId}`, {
+      const res = await blogApi(`/api/admin/posts/${postId}`, {
         method: 'DELETE',
         headers: { Authorization: `Bearer ${authToken}` },
       });
@@ -229,7 +230,7 @@ export const AdminDashboardView: React.FC<AdminDashboardViewProps> = ({
 
   const handleDeleteMessage = async (msgId: string) => {
     try {
-      const res = await fetch(`/api/admin/messages/${msgId}`, {
+      const res = await blogApi(`/api/admin/messages/${msgId}`, {
         method: 'DELETE',
         headers: { Authorization: `Bearer ${authToken}` },
       });

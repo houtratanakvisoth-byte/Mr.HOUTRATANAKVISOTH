@@ -1,3 +1,4 @@
+import { blogApi } from './cloud';
 import React, { useState, useEffect, useCallback } from 'react';
 import { Header } from './components/Header';
 import { Sidebar } from './components/Sidebar';
@@ -97,7 +98,7 @@ export default function App() {
   // Fetch persisted portfolio content from backend on initial mount
   useEffect(() => {
     let cancelled = false;
-    fetch('/api/portfolio')
+    blogApi('/api/portfolio')
       .then((res) => (res.ok ? res.json() : null))
       .then((data) => {
         if (!cancelled && data) {
@@ -121,7 +122,7 @@ export default function App() {
 
     let cancelled = false;
     setAuthChecking(true);
-    fetch('/api/auth/me', {
+    blogApi('/api/auth/me', {
       headers: { Authorization: `Bearer ${authToken}` },
     })
       .then((res) => (res.ok ? res.json() : null))
@@ -178,8 +179,8 @@ export default function App() {
   const navigateTo = useCallback((route: AppRoute, replace = false) => {
     setActivePost(null);
     setCurrentRoute(route);
-    const targetPath = routeToPath(route);
-    if (window.location.pathname !== targetPath || window.location.hash) {
+    const targetPath = import.meta.env.BASE_URL + '#' + routeToPath(route);
+    if (window.location.pathname + window.location.hash !== targetPath) {
       if (replace) {
         window.history.replaceState({}, '', targetPath);
       } else {
@@ -217,7 +218,7 @@ export default function App() {
     setAuthUser(null);
     navigateTo('home', true);
     if (token) {
-      await fetch('/api/auth/logout', {
+      await blogApi('/api/auth/logout', {
         method: 'POST',
         headers: { Authorization: `Bearer ${token}` },
       }).catch(() => {});

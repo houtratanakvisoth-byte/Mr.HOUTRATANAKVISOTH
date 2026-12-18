@@ -1,3 +1,4 @@
+import { blogApi } from '../cloud';
 import React, { useState } from 'react';
 import { Mail, Phone, MapPin, Linkedin, Send, CheckCircle2, ShieldAlert } from 'lucide-react';
 import { Profile } from '../types';
@@ -27,7 +28,7 @@ export const ContactView: React.FC<ContactViewProps> = ({ profile }) => {
 
     setSending(true);
     try {
-      const res = await fetch('/api/contact', {
+      const res = await blogApi('/api/contact', {
         method: 'POST',
         headers: { 'Content-Type': 'application/json' },
         body: JSON.stringify(formData),

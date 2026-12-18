@@ -1,3 +1,4 @@
+import { blogApi } from '../cloud';
 import React, { useState } from 'react';
 import { ChevronRight, CheckCircle2, Shield, Award, Sparkles } from 'lucide-react';
 import { Profile, Post, NavTab } from '../types';
@@ -21,6 +22,7 @@ export const Sidebar: React.FC<SidebarProps> = ({
   onSelectPost,
 }) => {
   const [emailInput, setEmailInput] = useState('');
+  const [subscribeError, setSubscribeError] = useState(false);
   const [subscribed, setSubscribed] = useState(false);
 
   const categories = getCategoriesWithCounts(posts);
@@ -29,21 +31,23 @@ export const Sidebar: React.FC<SidebarProps> = ({
 
   const handleSubscribe = async (e: React.FormEvent) => {
     e.preventDefault();
+    setSubscribeError(false);
     const cleaned = emailInput.trim();
     if (cleaned && cleaned.includes('@')) {
       try {
-        const res = await fetch('/api/newsletter', {
+        const res = await blogApi('/api/newsletter', {
           method: 'POST',
           headers: { 'Content-Type': 'application/json' },
           body: JSON.stringify({ email: cleaned }),
         });
+        if (!res.ok) setSubscribeError(true);
         if (res.ok) {
           setSubscribed(true);
           setEmailInput('');
           setTimeout(() => setSubscribed(false), 5000);
         }
       } catch {
-        // Ignore transient failure silently
+        setSubscribeError(true);
       }
     }
   };
@@ -66,7 +70,7 @@ export const Sidebar: React.FC<SidebarProps> = ({
           <div className="absolute -bottom-9 left-1/2 -translate-x-1/2">
             <div className="h-20 w-20 overflow-hidden rounded-2xl border-[3px] border-slate-900 bg-slate-100 shadow-[3.5px_3.5px_0px_0px_#18181b] dark:border-slate-600 dark:bg-slate-800 dark:shadow-[3px_3px_0px_0px_#A51C30]">
               <img
-                src={profile.avatarUrl}
+                src={profile.avatarUrl.startsWith('/assets/') ? import.meta.env.BASE_URL + profile.avatarUrl.slice(1) : profile.avatarUrl}
                 alt={profile.name}
                 className="h-full w-full object-cover object-top"
                 onError={(e) => {
@@ -208,6 +212,7 @@ export const Sidebar: React.FC<SidebarProps> = ({
           Strictly engineering truth. Zero spam, pure production wisdom.
         </p>
 
+        {subscribeError && <p role="alert">Subscription failed. Check your email and try again.</p>}
         {subscribed ? (
           <div className="mt-3 flex items-center gap-2 rounded-xl border-2 border-slate-900 bg-emerald-100 p-3 text-xs font-black text-emerald-900">
             <CheckCircle2 className="h-4 w-4 shrink-0 text-emerald-700" />

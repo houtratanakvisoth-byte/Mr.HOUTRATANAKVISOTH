@@ -26,7 +26,7 @@ export const CVView: React.FC<CVViewProps> = ({ profile, cvData }) => {
           {/* Avatar with thick comic border */}
           <div className="h-28 w-28 shrink-0 overflow-hidden rounded-2xl border-[3px] border-slate-900 bg-slate-100 shadow-[4px_4px_0px_0px_#18181b] dark:border-slate-600 dark:bg-slate-800 dark:shadow-[4px_4px_0px_0px_#A51C30]">
             <img
-              src={profile.avatarUrl}
+              src={profile.avatarUrl.startsWith('/assets/') ? import.meta.env.BASE_URL + profile.avatarUrl.slice(1) : profile.avatarUrl}
               alt={profile.name}
               className="h-full w-full object-cover object-top"
               onError={(e) => {
