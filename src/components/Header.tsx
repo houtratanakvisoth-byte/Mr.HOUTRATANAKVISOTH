@@ -10,6 +10,9 @@ interface HeaderProps {
   onToggleDarkMode: () => void;
   searchQuery: string;
   onSearchChange: (query: string) => void;
+  isAdmin?: boolean;
+  isAdminRoute?: boolean;
+  onSelectAdmin?: () => void;
 }
 
 export const Header: React.FC<HeaderProps> = ({
@@ -20,6 +23,9 @@ export const Header: React.FC<HeaderProps> = ({
   onToggleDarkMode,
   searchQuery,
   onSearchChange,
+  isAdmin = false,
+  isAdminRoute = false,
+  onSelectAdmin,
 }) => {
   const [mobileMenuOpen, setMobileMenuOpen] = useState(false);
 
@@ -34,6 +40,13 @@ export const Header: React.FC<HeaderProps> = ({
   const handleNavClick = (tab: NavTab) => {
     onSelectTab(tab);
     setMobileMenuOpen(false);
+  };
+
+  const handleAdminClick = () => {
+    if (onSelectAdmin) {
+      onSelectAdmin();
+      setMobileMenuOpen(false);
+    }
   };
 
   return (
@@ -72,7 +85,7 @@ export const Header: React.FC<HeaderProps> = ({
         {/* Desktop Navigation with Comic Tabs */}
         <nav className="hidden md:flex items-center gap-1.5">
           {navItems.map((item) => {
-            const isActive = currentTab === item.id;
+            const isActive = !isAdminRoute && currentTab === item.id;
             return (
               <button
                 key={item.id}
@@ -87,6 +100,20 @@ export const Header: React.FC<HeaderProps> = ({
               </button>
             );
           })}
+
+          {isAdmin && onSelectAdmin && (
+            <button
+              onClick={handleAdminClick}
+              className={`inline-flex items-center gap-1.5 rounded-lg px-3.5 py-1.5 text-xs font-black transition ${
+                isAdminRoute
+                  ? 'bg-[#A51C30] text-amber-200 border-2 border-slate-900 shadow-[2.5px_2.5px_0px_0px_#18181b]'
+                  : 'bg-amber-300 text-slate-950 border-2 border-slate-900 shadow-[2px_2px_0px_0px_#18181b] hover:bg-amber-400'
+              }`}
+            >
+              <Shield className="h-3.5 w-3.5" />
+              <span>Admin</span>
+            </button>
+          )}
         </nav>
 
         {/* Right Controls: Comic Search & Dark Mode */}
@@ -155,7 +182,7 @@ export const Header: React.FC<HeaderProps> = ({
                 key={item.id}
                 onClick={() => handleNavClick(item.id)}
                 className={`flex items-center rounded-xl border-2 border-slate-900 px-3 py-2 text-left text-xs font-bold ${
-                  currentTab === item.id
+                  !isAdminRoute && currentTab === item.id
                     ? 'bg-[#A51C30] text-white shadow-[2px_2px_0px_0px_#000]'
                     : 'bg-white text-slate-800 hover:bg-amber-100 dark:bg-slate-800 dark:text-slate-100'
                 }`}
@@ -163,6 +190,20 @@ export const Header: React.FC<HeaderProps> = ({
                 {item.label}
               </button>
             ))}
+
+            {isAdmin && onSelectAdmin && (
+              <button
+                onClick={handleAdminClick}
+                className={`flex items-center gap-1.5 rounded-xl border-2 border-slate-900 px-3 py-2 text-left text-xs font-black ${
+                  isAdminRoute
+                    ? 'bg-[#A51C30] text-amber-200 shadow-[2px_2px_0px_0px_#000]'
+                    : 'bg-amber-300 text-slate-950 hover:bg-amber-400'
+                }`}
+              >
+                <Shield className="h-3.5 w-3.5" />
+                <span>Admin</span>
+              </button>
+            )}
           </div>
         </div>
       )}

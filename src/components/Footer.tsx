@@ -2,12 +2,21 @@ import React from 'react';
 import { NavTab, Profile } from '../types';
 import { Linkedin, Github, Mail, Shield } from 'lucide-react';
 
+import { toSafeUrl } from '../utils/urlUtils';
+
 interface FooterProps {
   profile: Profile;
   onSelectTab: (tab: NavTab) => void;
+  isAdmin?: boolean;
+  onSelectAdmin?: () => void;
 }
 
-export const Footer: React.FC<FooterProps> = ({ profile, onSelectTab }) => {
+export const Footer: React.FC<FooterProps> = ({
+  profile,
+  onSelectTab,
+  isAdmin = false,
+  onSelectAdmin,
+}) => {
   return (
     <footer className="mt-16 border-t-[2.5px] border-slate-900 bg-[#FAF7F2] dark:border-slate-800 dark:bg-[#0c0d13]">
       <div className="mx-auto max-w-7xl px-4 py-12 sm:px-6 lg:px-8">
@@ -73,6 +82,17 @@ export const Footer: React.FC<FooterProps> = ({ profile, onSelectTab }) => {
                   Initiate Correspondence
                 </button>
               </li>
+              {isAdmin && onSelectAdmin && (
+                <li>
+                  <button
+                    onClick={onSelectAdmin}
+                    className="inline-flex items-center gap-1 text-[#A51C30] hover:underline dark:text-rose-400"
+                  >
+                    <Shield className="h-3.5 w-3.5" />
+                    <span>Admin Dashboard</span>
+                  </button>
+                </li>
+              )}
             </ul>
           </div>
 
@@ -84,7 +104,7 @@ export const Footer: React.FC<FooterProps> = ({ profile, onSelectTab }) => {
             <ul className="mt-4 space-y-2 text-xs font-bold">
               <li>
                 <a
-                  href={`https://${profile.linkedin.replace(/^https?:\/\//, '')}`}
+                  href={toSafeUrl(profile.linkedin, 'https')}
                   target="_blank"
                   rel="noreferrer"
                   className="flex items-center gap-1.5 text-slate-700 hover:text-[#A51C30] dark:text-slate-300 dark:hover:text-rose-400"
@@ -96,7 +116,7 @@ export const Footer: React.FC<FooterProps> = ({ profile, onSelectTab }) => {
               {profile.github && (
                 <li>
                   <a
-                    href={`https://${profile.github.replace(/^https?:\/\//, '')}`}
+                    href={toSafeUrl(profile.github, 'https')}
                     target="_blank"
                     rel="noreferrer"
                     className="flex items-center gap-1.5 text-slate-700 hover:text-[#A51C30] dark:text-slate-300 dark:hover:text-rose-400"
@@ -108,7 +128,7 @@ export const Footer: React.FC<FooterProps> = ({ profile, onSelectTab }) => {
               )}
               <li>
                 <a
-                  href={`mailto:${profile.email}`}
+                  href={toSafeUrl(`mailto:${profile.email}`)}
                   className="flex items-center gap-1.5 text-slate-700 hover:text-[#A51C30] dark:text-slate-300 dark:hover:text-rose-400"
                 >
                   <Mail className="h-3.5 w-3.5 text-[#A51C30]" />

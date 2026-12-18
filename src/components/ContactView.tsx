@@ -2,6 +2,8 @@ import React, { useState } from 'react';
 import { Mail, Phone, MapPin, Linkedin, Send, CheckCircle2, ShieldAlert } from 'lucide-react';
 import { Profile } from '../types';
 
+import { toSafeUrl } from '../utils/urlUtils';
+
 interface ContactViewProps {
   profile: Profile;
 }
@@ -15,13 +17,33 @@ export const ContactView: React.FC<ContactViewProps> = ({ profile }) => {
   });
 
   const [submitted, setSubmitted] = useState(false);
+  const [sending, setSending] = useState(false);
+  const [error, setError] = useState('');
 
-  const handleSubmit = (e: React.FormEvent) => {
+  const handleSubmit = async (e: React.FormEvent) => {
     e.preventDefault();
-    if (formData.name && formData.email && formData.message) {
-      setSubmitted(true);
-      setFormData({ name: '', email: '', subject: '', message: '' });
-      setTimeout(() => setSubmitted(false), 7000);
+    setError('');
+    if (!formData.name || !formData.email || !formData.message) return;
+
+    setSending(true);
+    try {
+      const res = await fetch('/api/contact', {
+        method: 'POST',
+        headers: { 'Content-Type': 'application/json' },
+        body: JSON.stringify(formData),
+      });
+      if (!res.ok) {
+        const data = await res.json().catch(() => ({}));
+        setError(data?.error || 'Failed to transmit message.');
+      } else {
+        setSubmitted(true);
+        setFormData({ name: '', email: '', subject: '', message: '' });
+        setTimeout(() => setSubmitted(false), 7000);
+      }
+    } catch {
+      setError('Unable to reach server.');
+    } finally {
+      setSending(false);
     }
   };
 
@@ -64,6 +86,11 @@ export const ContactView: React.FC<ContactViewProps> = ({ profile }) => {
             </div>
           ) : (
             <form onSubmit={handleSubmit} className="space-y-4">
+              {error && (
+                <div className="rounded-xl border-2 border-slate-900 bg-rose-100 p-3 text-xs font-bold text-[#A51C30]">
+                  {error}
+                </div>
+              )}
               <div className="grid grid-cols-1 sm:grid-cols-2 gap-4">
                 <div>
                   <label className="block text-xs font-bold text-slate-900 dark:text-slate-200 mb-1 uppercase tracking-wide">
@@ -124,10 +151,11 @@ export const ContactView: React.FC<ContactViewProps> = ({ profile }) => {
 
               <button
                 type="submit"
-                className="comic-btn inline-flex items-center gap-2 rounded-xl bg-[#A51C30] px-6 py-2.5 text-xs font-black text-amber-50 tracking-wider hover:bg-[#8A1526]"
+                disabled={sending}
+                className="comic-btn inline-flex items-center gap-2 rounded-xl bg-[#A51C30] px-6 py-2.5 text-xs font-black text-amber-50 tracking-wider hover:bg-[#8A1526] disabled:opacity-60"
               >
                 <Send className="h-3.5 w-3.5 text-amber-300" />
-                <span>TRANSMIT DISPATCH NOW</span>
+                <span>{sending ? 'TRANSMITTING...' : 'TRANSMIT DISPATCH NOW'}</span>
               </button>
             </form>
           )}
@@ -147,7 +175,7 @@ export const ContactView: React.FC<ContactViewProps> = ({ profile }) => {
                 Electronic Mail
               </span>
               <a
-                href={`mailto:${profile.email}`}
+                href={toSafeUrl(`mailto:${profile.email}`)}
                 className="mt-1 font-bold text-slate-950 hover:text-[#A51C30] dark:text-white dark:hover:text-rose-400 flex items-center gap-1.5"
               >
                 <Mail className="h-3.5 w-3.5 text-[#A51C30]" />
@@ -160,7 +188,7 @@ export const ContactView: React.FC<ContactViewProps> = ({ profile }) => {
                 Voice & Signal
               </span>
               <a
-                href={`tel:${profile.phone.replace(/[^0-9+]/g, '')}`}
+                href={toSafeUrl(`tel:${profile.phone.replace(/[^0-9+]/g, '')}`)}
                 className="mt-1 font-bold text-slate-950 hover:text-[#A51C30] dark:text-white dark:hover:text-rose-400 flex items-center gap-1.5"
               >
                 <Phone className="h-3.5 w-3.5 text-[#A51C30]" />
@@ -173,7 +201,7 @@ export const ContactView: React.FC<ContactViewProps> = ({ profile }) => {
                 Professional Network
               </span>
               <a
-                href={`https://${profile.linkedin.replace(/^https?:\/\//, '')}`}
+                href={toSafeUrl(profile.linkedin, 'https')}
                 target="_blank"
                 rel="noreferrer"
                 className="mt-1 font-bold text-slate-950 hover:text-[#A51C30] dark:text-white dark:hover:text-rose-400 flex items-center gap-1.5"

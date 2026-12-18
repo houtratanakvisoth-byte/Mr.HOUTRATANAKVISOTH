@@ -1,4 +1,4 @@
-import React, { useState, useEffect } from 'react';
+import React, { useState, useEffect, useCallback } from 'react';
 import { Header } from './components/Header';
 import { Sidebar } from './components/Sidebar';
 import { Footer } from './components/Footer';
@@ -8,16 +8,61 @@ import { CVView } from './components/CVView';
 import { AboutView } from './components/AboutView';
 import { ContactView } from './components/ContactView';
 import { PostDetailView } from './components/PostDetailView';
+import { AdminLoginView } from './components/AdminLoginView';
+import { AdminDashboardView } from './components/AdminDashboardView';
+import { ProtectedAdminRoute } from './components/ProtectedAdminRoute';
 import {
   initialProfile,
   initialCategories,
   initialPosts,
   initialCVData,
 } from './data/portfolioData';
-import { NavTab, Post, Profile, CVData } from './types';
+import { AppRoute, AuthUser, NavTab, Post, Profile, CVData } from './types';
+
+function parseRouteFromLocation(): AppRoute {
+  if (typeof window === 'undefined') return 'home';
+  const pathname = window.location.pathname.replace(/\/+$/, '') || '/';
+  const hash = window.location.hash.replace(/^#\/?/, '').replace(/\/+$/, '');
+
+  const matchRoute = (segment: string): AppRoute | null => {
+    const clean = segment.toLowerCase();
+    if (clean === 'admin/login') return 'admin-login';
+    if (clean === 'admin' || clean.startsWith('admin/')) return 'admin';
+    if (clean === 'home' || clean === '') return 'home';
+    if (clean === 'blog' || clean === 'cv' || clean === 'about' || clean === 'contact') {
+      return clean as NavTab;
+    }
+    return null;
+  };
+
+  if (pathname !== '/') {
+    const pathMatch = matchRoute(pathname.slice(1));
+    if (pathMatch) return pathMatch;
+  }
+
+  if (hash) {
+    const hashMatch = matchRoute(hash);
+    if (hashMatch) return hashMatch;
+  }
+
+  return 'home';
+}
+
+function routeToPath(route: AppRoute): string {
+  switch (route) {
+    case 'home':
+      return '/';
+    case 'admin-login':
+      return '/admin/login';
+    case 'admin':
+      return '/admin';
+    default:
+      return `/${route}`;
+  }
+}
 
 export default function App() {
-  // Theme state
+  // Theme state (UI preference only)
   const [darkMode, setDarkMode] = useState<boolean>(() => {
     if (typeof window !== 'undefined') {
       const stored = localStorage.getItem('portfolio_theme');
@@ -27,33 +72,82 @@ export default function App() {
     return false;
   });
 
-  // Hout Ratanakvisoth's real profile data from official CV PDF
-  const [profile] = useState<Profile>(initialProfile);
-  const [cvData] = useState<CVData>(initialCVData);
-  const [posts] = useState<Post[]>(initialPosts);
+  // Public portfolio state hydrated from server
+  const [profile, setProfile] = useState<Profile>(initialProfile);
+  const [cvData, setCvData] = useState<CVData>(initialCVData);
+  const [posts, setPosts] = useState<Post[]>(initialPosts);
+  const [categories, setCategories] = useState<string[]>(initialCategories);
 
-  // Clear any old placeholder data from previous preview sessions
-  useEffect(() => {
-    if (typeof window !== 'undefined') {
-      localStorage.removeItem('portfolio_profile');
-      localStorage.removeItem('portfolio_stats');
-      localStorage.removeItem('portfolio_cv');
-    }
-  }, []);
+  // In-memory auth session only (never stored in localStorage/sessionStorage)
+  const [authToken, setAuthToken] = useState<string | null>(null);
+  const [authUser, setAuthUser] = useState<AuthUser | null>(null);
+  const [authChecking, setAuthChecking] = useState<boolean>(false);
 
-  // Navigation & Filter states
-  const [currentTab, setCurrentTab] = useState<NavTab>(() => {
-    const hash = window.location.hash.replace('#/', '').replace('#', '');
-    if (['home', 'blog', 'cv', 'about', 'contact'].includes(hash)) {
-      return hash as NavTab;
-    }
-    return 'home';
-  });
-
+  // Route & Filter states
+  const [currentRoute, setCurrentRoute] = useState<AppRoute>(() => parseRouteFromLocation());
   const [activePost, setActivePost] = useState<Post | null>(null);
   const [searchQuery, setSearchQuery] = useState('');
   const [selectedCategory, setSelectedCategory] = useState('All');
   const [selectedTag, setSelectedTag] = useState('');
+
+  const isAdmin = Boolean(authToken && authUser?.role === 'admin');
+  const isAdminRoute = currentRoute === 'admin' || currentRoute === 'admin-login';
+  const currentTab: NavTab = isAdminRoute ? 'home' : (currentRoute as NavTab);
+
+  // Fetch persisted portfolio content from backend on initial mount
+  useEffect(() => {
+    let cancelled = false;
+    fetch('/api/portfolio')
+      .then((res) => (res.ok ? res.json() : null))
+      .then((data) => {
+        if (!cancelled && data) {
+          if (data.profile) setProfile(data.profile);
+          if (data.cvData) setCvData(data.cvData);
+          if (Array.isArray(data.posts)) setPosts(data.posts);
+          if (Array.isArray(data.categories)) setCategories(data.categories);
+        }
+      })
+      .catch(() => {
+        // Fallback to bundled initial data cleanly
+      });
+    return () => {
+      cancelled = true;
+    };
+  }, []);
+
+  // Verify token against server when accessing protected /admin route
+  useEffect(() => {
+    if (currentRoute !== 'admin' || !authToken) return;
+
+    let cancelled = false;
+    setAuthChecking(true);
+    fetch('/api/auth/me', {
+      headers: { Authorization: `Bearer ${authToken}` },
+    })
+      .then((res) => (res.ok ? res.json() : null))
+      .then((data) => {
+        if (!cancelled) {
+          if (!data?.authenticated || !data?.user) {
+            setAuthToken(null);
+            setAuthUser(null);
+          } else {
+            setAuthUser(data.user);
+          }
+          setAuthChecking(false);
+        }
+      })
+      .catch(() => {
+        if (!cancelled) {
+          setAuthToken(null);
+          setAuthUser(null);
+          setAuthChecking(false);
+        }
+      });
+
+    return () => {
+      cancelled = true;
+    };
+  }, [currentRoute, authToken]);
 
   // Apply dark mode class to html document
   useEffect(() => {
@@ -67,27 +161,86 @@ export default function App() {
     }
   }, [darkMode]);
 
-  // Sync hash with currentTab
+  // Sync browser Back/Forward & direct hash navigation
   useEffect(() => {
-    window.location.hash = `/${currentTab}`;
-    window.scrollTo({ top: 0, behavior: 'smooth' });
-  }, [currentTab]);
+    const syncFromBrowser = () => {
+      setActivePost(null);
+      setCurrentRoute(parseRouteFromLocation());
+    };
+    window.addEventListener('popstate', syncFromBrowser);
+    window.addEventListener('hashchange', syncFromBrowser);
+    return () => {
+      window.removeEventListener('popstate', syncFromBrowser);
+      window.removeEventListener('hashchange', syncFromBrowser);
+    };
+  }, []);
 
-  const handleSelectTab = (tab: NavTab) => {
+  const navigateTo = useCallback((route: AppRoute, replace = false) => {
     setActivePost(null);
-    setCurrentTab(tab);
-  };
+    setCurrentRoute(route);
+    const targetPath = routeToPath(route);
+    if (window.location.pathname !== targetPath || window.location.hash) {
+      if (replace) {
+        window.history.replaceState({}, '', targetPath);
+      } else {
+        window.history.pushState({}, '', targetPath);
+      }
+    }
+    window.scrollTo({ top: 0, behavior: 'smooth' });
+  }, []);
+
+  const handleSelectTab = useCallback(
+    (tab: NavTab) => {
+      navigateTo(tab);
+    },
+    [navigateTo]
+  );
+
+  const handleSelectAdmin = useCallback(() => {
+    if (isAdmin) {
+      navigateTo('admin');
+    }
+  }, [isAdmin, navigateTo]);
+
+  const handleAuthenticated = useCallback(
+    (token: string, user: AuthUser) => {
+      setAuthToken(token);
+      setAuthUser(user);
+      navigateTo('admin', true);
+    },
+    [navigateTo]
+  );
+
+  const handleLogout = useCallback(async () => {
+    const token = authToken;
+    setAuthToken(null);
+    setAuthUser(null);
+    navigateTo('home', true);
+    if (token) {
+      await fetch('/api/auth/logout', {
+        method: 'POST',
+        headers: { Authorization: `Bearer ${token}` },
+      }).catch(() => {});
+    }
+  }, [authToken, navigateTo]);
+
+  const handlePortfolioUpdated = useCallback(
+    (update: { profile?: Profile; posts?: Post[]; categories?: string[] }) => {
+      if (update.profile) setProfile(update.profile);
+      if (update.posts) setPosts(update.posts);
+      if (update.categories) setCategories(update.categories);
+    },
+    []
+  );
 
   const handleSelectCategory = (cat: string) => {
-    setActivePost(null);
     setSelectedCategory(cat);
-    setCurrentTab('blog');
+    navigateTo('blog');
   };
 
   const handleSelectTag = (tag: string) => {
-    setActivePost(null);
     setSelectedTag(tag);
-    setCurrentTab('blog');
+    navigateTo('blog');
   };
 
   const handleSelectPost = (post: Post) => {
@@ -95,11 +248,11 @@ export default function App() {
     window.scrollTo({ top: 0, behavior: 'smooth' });
   };
 
-  const isCVTab = currentTab === 'cv' && !activePost;
+  const isCVTab = currentRoute === 'cv' && !activePost;
 
   return (
     <div className="min-h-screen flex flex-col bg-[#FAF7F2] text-slate-900 dark:bg-[#0E0E12] dark:text-slate-100 transition-colors duration-150">
-      {/* Navigation Header */}
+      {/* Navigation Header: Admin tab rendered ONLY when authenticated with admin role */}
       <Header
         currentTab={currentTab}
         onSelectTab={handleSelectTab}
@@ -108,11 +261,44 @@ export default function App() {
         onToggleDarkMode={() => setDarkMode(!darkMode)}
         searchQuery={searchQuery}
         onSearchChange={setSearchQuery}
+        isAdmin={isAdmin}
+        isAdminRoute={isAdminRoute}
+        onSelectAdmin={handleSelectAdmin}
       />
 
       {/* Main Content Area */}
       <main className="flex-1 mx-auto w-full max-w-7xl px-4 py-8 sm:px-6 lg:px-8">
-        {activePost ? (
+        {currentRoute === 'admin-login' ? (
+          <AdminLoginView
+            authUser={authUser}
+            authToken={authToken}
+            onAuthenticated={handleAuthenticated}
+            onNavigateAdmin={() => navigateTo('admin', true)}
+            onReturnHome={() => navigateTo('home', true)}
+          />
+        ) : currentRoute === 'admin' ? (
+          <ProtectedAdminRoute
+            authUser={authUser}
+            authToken={authToken}
+            authChecking={authChecking}
+            onRedirectLogin={() => navigateTo('admin-login', true)}
+            onReturnHome={() => navigateTo('home', true)}
+          >
+            {authUser && authToken && (
+              <div className="max-w-5xl mx-auto">
+                <AdminDashboardView
+                  authUser={authUser}
+                  authToken={authToken}
+                  profile={profile}
+                  posts={posts}
+                  categories={categories}
+                  onPortfolioUpdated={handlePortfolioUpdated}
+                  onLogout={handleLogout}
+                />
+              </div>
+            )}
+          </ProtectedAdminRoute>
+        ) : activePost ? (
           /* Single Article Reader View */
           <div className="max-w-4xl mx-auto">
             <PostDetailView
@@ -131,21 +317,21 @@ export default function App() {
           <div className="flex flex-col lg:flex-row gap-8 items-start">
             {/* Primary Content Column */}
             <div className="flex-1 w-full min-w-0">
-              {currentTab === 'home' && (
+              {currentRoute === 'home' && (
                 <HomeView
                   profile={profile}
                   posts={posts}
-                  categories={initialCategories}
+                  categories={categories}
                   onSelectTab={handleSelectTab}
                   onSelectCategory={handleSelectCategory}
                   onSelectPost={handleSelectPost}
                 />
               )}
 
-              {currentTab === 'blog' && (
+              {currentRoute === 'blog' && (
                 <BlogView
                   posts={posts}
-                  categories={initialCategories}
+                  categories={categories}
                   searchQuery={searchQuery}
                   onSearchChange={setSearchQuery}
                   selectedCategory={selectedCategory}
@@ -156,14 +342,14 @@ export default function App() {
                 />
               )}
 
-              {currentTab === 'about' && (
+              {currentRoute === 'about' && (
                 <AboutView
                   profile={profile}
                   onSelectTab={handleSelectTab}
                 />
               )}
 
-              {currentTab === 'contact' && (
+              {currentRoute === 'contact' && (
                 <ContactView profile={profile} />
               )}
             </div>
@@ -181,8 +367,13 @@ export default function App() {
         )}
       </main>
 
-      {/* Site Footer */}
-      <Footer profile={profile} onSelectTab={handleSelectTab} />
+      {/* Site Footer: Admin link rendered ONLY when authenticated with admin role */}
+      <Footer
+        profile={profile}
+        onSelectTab={handleSelectTab}
+        isAdmin={isAdmin}
+        onSelectAdmin={handleSelectAdmin}
+      />
     </div>
   );
 }

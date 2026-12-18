@@ -27,12 +27,24 @@ export const Sidebar: React.FC<SidebarProps> = ({
   const tags = getTagsWithCounts(posts).slice(0, 8);
   const popularPosts = sortPosts(posts, 'popular').slice(0, 3);
 
-  const handleSubscribe = (e: React.FormEvent) => {
+  const handleSubscribe = async (e: React.FormEvent) => {
     e.preventDefault();
-    if (emailInput.trim() && emailInput.includes('@')) {
-      setSubscribed(true);
-      setEmailInput('');
-      setTimeout(() => setSubscribed(false), 5000);
+    const cleaned = emailInput.trim();
+    if (cleaned && cleaned.includes('@')) {
+      try {
+        const res = await fetch('/api/newsletter', {
+          method: 'POST',
+          headers: { 'Content-Type': 'application/json' },
+          body: JSON.stringify({ email: cleaned }),
+        });
+        if (res.ok) {
+          setSubscribed(true);
+          setEmailInput('');
+          setTimeout(() => setSubscribed(false), 5000);
+        }
+      } catch {
+        // Ignore transient failure silently
+      }
     }
   };
 

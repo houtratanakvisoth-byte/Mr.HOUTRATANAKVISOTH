@@ -47,3 +47,26 @@ export interface AboutStats {
 }
 
 export type NavTab = 'home' | 'blog' | 'cv' | 'about' | 'contact';
+
+export type AppRoute = NavTab | 'admin' | 'admin-login';
+
+export interface AuthUser {
+  username: string;
+  role: 'admin' | 'viewer';
+}
+
+export interface ContactMessage {
+  id: string;
+  name: string;
+  email: string;
+  subject: string;
+  message: string;
+  createdAt: string;
+}
+
+export interface NewsletterSubscriber {
+  id: string;
+  email: string;
+  subscribedAt: string;
+}
+

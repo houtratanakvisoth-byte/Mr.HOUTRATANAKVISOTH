@@ -1,6 +1,7 @@
 import React from 'react';
 import { Printer, Mail, Phone, MapPin, Linkedin, ExternalLink, Award, Shield, GraduationCap, Globe2 } from 'lucide-react';
 import { Profile, CVData } from '../types';
+import { toSafeUrl } from '../utils/urlUtils';
 
 interface CVViewProps {
   profile: Profile;
@@ -64,7 +65,7 @@ export const CVView: React.FC<CVViewProps> = ({ profile, cvData }) => {
               <div className="flex items-center gap-1.5">
                 <Linkedin className="h-3.5 w-3.5 text-[#A51C30]" />
                 <a
-                  href={`https://${profile.linkedin.replace(/^https?:\/\//, '')}`}
+                  href={toSafeUrl(profile.linkedin, 'https')}
                   target="_blank"
                   rel="noreferrer"
                   className="hover:text-[#A51C30] underline"
@@ -196,7 +197,7 @@ export const CVView: React.FC<CVViewProps> = ({ profile, cvData }) => {
                   </h3>
                   {proj.link && (
                     <a
-                      href={proj.link}
+                      href={toSafeUrl(proj.link, 'https')}
                       target="_blank"
                       rel="noreferrer"
                       className="text-[#A51C30] hover:scale-110 transition dark:text-rose-400"
