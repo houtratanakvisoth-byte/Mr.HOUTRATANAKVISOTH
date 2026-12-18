@@ -1,4 +1,4 @@
-import { blogApi } from './cloud';
+import { admin, auth, blogApi } from './cloud';
 import React, { useState, useEffect, useCallback } from 'react';
 import { Header } from './components/Header';
 import { Sidebar } from './components/Sidebar';
@@ -79,10 +79,10 @@ export default function App() {
   const [posts, setPosts] = useState<Post[]>(initialPosts);
   const [categories, setCategories] = useState<string[]>(initialCategories);
 
-  // In-memory auth session only (never stored in localStorage/sessionStorage)
+  // Only expose the dashboard after checking the active Supabase identity.
   const [authToken, setAuthToken] = useState<string | null>(null);
   const [authUser, setAuthUser] = useState<AuthUser | null>(null);
-  const [authChecking, setAuthChecking] = useState<boolean>(false);
+  const [authChecking, setAuthChecking] = useState<boolean>(true);
 
   // Route & Filter states
   const [currentRoute, setCurrentRoute] = useState<AppRoute>(() => parseRouteFromLocation());
@@ -115,40 +115,6 @@ export default function App() {
       cancelled = true;
     };
   }, []);
-
-  // Verify token against server when accessing protected /admin route
-  useEffect(() => {
-    if (currentRoute !== 'admin' || !authToken) return;
-
-    let cancelled = false;
-    setAuthChecking(true);
-    blogApi('/api/auth/me', {
-      headers: { Authorization: `Bearer ${authToken}` },
-    })
-      .then((res) => (res.ok ? res.json() : null))
-      .then((data) => {
-        if (!cancelled) {
-          if (!data?.authenticated || !data?.user) {
-            setAuthToken(null);
-            setAuthUser(null);
-          } else {
-            setAuthUser(data.user);
-          }
-          setAuthChecking(false);
-        }
-      })
-      .catch(() => {
-        if (!cancelled) {
-          setAuthToken(null);
-          setAuthUser(null);
-          setAuthChecking(false);
-        }
-      });
-
-    return () => {
-      cancelled = true;
-    };
-  }, [currentRoute, authToken]);
 
   // Apply dark mode class to html document
   useEffect(() => {
@@ -201,27 +167,57 @@ export default function App() {
     navigateTo(isAdmin ? 'admin' : 'admin-login');
   }, [isAdmin, navigateTo]);
 
-  const handleAuthenticated = useCallback(
-    (token: string, user: AuthUser) => {
-      setAuthToken(token);
-      setAuthUser(user);
-      navigateTo('admin', true);
-    },
-    [navigateTo]
-  );
+  const [loginError, setLoginError] = useState('');
+  useEffect(() => {
+    let generation = 0;
+    const { data } = auth.onAuthStateChange((event, session) => {
+      const current = ++generation;
+      if (!session) {
+        setAuthUser(null);
+        setAuthToken(null);
+        setAuthChecking(false);
+        return;
+      }
+      if (event !== 'TOKEN_REFRESHED') setAuthChecking(true);
+      // Run network checks outside the Auth client lock.
+      setTimeout(async () => {
+        if (current !== generation) return;
+        try {
+          const user = await admin(session.access_token);
+          if (current !== generation) return;
+          setAuthToken(session.access_token);
+          setAuthUser({ username: user.username, role: 'admin' });
+          setLoginError('');
+          if (sessionStorage.getItem('cv-google-login')) {
+            sessionStorage.removeItem('cv-google-login');
+            navigateTo('admin', true);
+          }
+        } catch {
+          if (current !== generation) return;
+          setAuthToken(null);
+          setAuthUser(null);
+          setLoginError('Could not verify owner access. Check your connection and sign in with the owner account.');
+          sessionStorage.removeItem('cv-google-login');
+          navigateTo('admin-login', true);
+          await auth.signOut({ scope: 'local' });
+        } finally {
+          if (current === generation) setAuthChecking(false);
+        }
+      }, 0);
+    });
+    return () => { generation++; data.subscription.unsubscribe(); };
+  }, [navigateTo]);
 
   const handleLogout = useCallback(async () => {
-    const token = authToken;
     setAuthToken(null);
     setAuthUser(null);
     navigateTo('home', true);
-    if (token) {
-      await blogApi('/api/auth/logout', {
-        method: 'POST',
-        headers: { Authorization: `Bearer ${token}` },
-      }).catch(() => {});
+    const { error } = await auth.signOut({ scope: 'local' });
+    if (error) {
+      setLoginError('Sign-out could not finish. Reconnect and try again.');
+      navigateTo('admin-login', true);
     }
-  }, [authToken, navigateTo]);
+  }, [navigateTo]);
 
   const handlePortfolioUpdated = useCallback(
     (update: { profile?: Profile; posts?: Post[]; categories?: string[] }) => {
@@ -271,7 +267,7 @@ export default function App() {
           <AdminLoginView
             authUser={authUser}
             authToken={authToken}
-            onAuthenticated={handleAuthenticated}
+            loginError={loginError} checking={authChecking}
             onNavigateAdmin={() => navigateTo('admin', true)}
             onReturnHome={() => navigateTo('home', true)}
           />

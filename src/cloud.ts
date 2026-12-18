@@ -1,8 +1,24 @@
+import { AuthClient } from '@supabase/auth-js';
 import type { Post } from './types';
 
 // Publishable key only. Postgres grants and row policies enforce access.
 const url = 'https://jsljwqizrfkavewcuzcx.supabase.co';
 const apikey = 'sb_publishable_qfs_bNZtFo90aJ6BSS4VxA_sqav5W_s';
+
+export const auth = new AuthClient({
+  url: url + '/auth/v1',
+  headers: { apikey },
+  storageKey: 'cv-owner-jsljwqizrfkavewcuzcx',
+  persistSession: true,
+  autoRefreshToken: true,
+  flowType: 'pkce',
+  detectSessionInUrl: true,
+});
+
+export async function googleAvailable() {
+  const settings = await request('/auth/v1/settings');
+  return settings.external?.google === true;
+}
 
 async function request(path: string, token = '', method = 'GET', data?: unknown) {
   const response = await fetch(url + path, {
@@ -30,7 +46,7 @@ async function portfolio() {
     categories: Array.from(new Set([...row.categories, ...posts.map(p => p.category)])) };
 }
 
-async function admin(token: string) {
+export async function admin(token: string) {
   const [account, [member]] = await Promise.all([
     request('/auth/v1/user', token),
     request(rest + 'cv_admins?select=id', token),
@@ -57,19 +73,7 @@ export async function blogApi(path: string, options: RequestInit = {}): Promise<
       await request(rest + 'rpc/cv_subscribe', '', 'POST', {address:body.email});
       return json({ok:true});
     }
-    if (path === '/api/auth/status') return json({setupRequired:false});
-    if (path === '/api/auth/login') {
-      const session = await request('/auth/v1/token?grant_type=password', '', 'POST',
-        {email:body.username, password:body.password});
-      const user = await admin(session.access_token);
-      return json({token:session.access_token, user});
-    }
-    if (path === '/api/auth/logout') {
-      await request('/auth/v1/logout?scope=local', token, 'POST');
-      return json({ok:true});
-    }
-    const user = await admin(token);
-    if (path === '/api/auth/me') return json({authenticated:true, user});
+    await admin(token);
     const inbox = () => request(rest + 'cv_messages?order=createdAt.desc',token);
     if (path === '/api/admin/overview') {
       const [site,messages,subscribers] = await Promise.all([portfolio(),inbox(),
