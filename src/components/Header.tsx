@@ -66,8 +66,19 @@ export const Header: React.FC<HeaderProps> = ({
           onClick={() => handleNavClick('home')}
           className="flex cursor-pointer items-center gap-3 transition hover:scale-102"
         >
-          <div className="relative flex h-11 w-11 items-center justify-center rounded-xl bg-[#A51C30] font-black text-amber-200 border-2 border-slate-900 shadow-[3px_3px_0px_0px_#18181b] dark:border-slate-700 dark:shadow-[3px_3px_0px_0px_#A51C30]">
+          <div className="relative flex h-11 w-11 shrink-0 items-center justify-center rounded-xl bg-[#A51C30] font-black text-amber-200 border-2 border-slate-900 shadow-[3px_3px_0px_0px_#18181b] dark:border-slate-700 dark:shadow-[3px_3px_0px_0px_#A51C30]">
             <span className="font-comic text-xl tracking-tight">{profile.initials || 'HR'}</span>
+            {profile.avatarUrl && (
+              <img
+                key={profile.avatarUrl}
+                src={profile.avatarUrl.startsWith('/assets/') ? import.meta.env.BASE_URL + profile.avatarUrl.slice(1) : profile.avatarUrl}
+                alt=""
+                width={40}
+                height={40}
+                className="absolute inset-0 h-full w-full rounded-[10px] object-cover object-top"
+                onError={(event) => { event.currentTarget.style.display = 'none'; }}
+              />
+            )}
             <span className="absolute -bottom-1 -right-1 flex h-4 w-4 items-center justify-center rounded-full bg-amber-400 border border-slate-900 text-[8px] font-bold text-slate-950">
               V
             </span>
