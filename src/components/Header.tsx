@@ -112,9 +112,10 @@ export const Header: React.FC<HeaderProps> = ({
             );
           })}
 
-          {isAdmin && onSelectAdmin && (
+          {onSelectAdmin && (
             <button
               onClick={handleAdminClick}
+              title={isAdmin ? 'Admin dashboard' : 'Admin sign-in'}
               className={`inline-flex items-center gap-1.5 rounded-lg px-3.5 py-1.5 text-xs font-black transition ${
                 isAdminRoute
                   ? 'bg-[#A51C30] text-amber-200 border-2 border-slate-900 shadow-[2.5px_2.5px_0px_0px_#18181b]'
@@ -202,9 +203,10 @@ export const Header: React.FC<HeaderProps> = ({
               </button>
             ))}
 
-            {isAdmin && onSelectAdmin && (
+            {onSelectAdmin && (
               <button
                 onClick={handleAdminClick}
+              title={isAdmin ? 'Admin dashboard' : 'Admin sign-in'}
                 className={`flex items-center gap-1.5 rounded-xl border-2 border-slate-900 px-3 py-2 text-left text-xs font-black ${
                   isAdminRoute
                     ? 'bg-[#A51C30] text-amber-200 shadow-[2px_2px_0px_0px_#000]'

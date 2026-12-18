@@ -198,9 +198,7 @@ export default function App() {
   );
 
   const handleSelectAdmin = useCallback(() => {
-    if (isAdmin) {
-      navigateTo('admin');
-    }
+    navigateTo(isAdmin ? 'admin' : 'admin-login');
   }, [isAdmin, navigateTo]);
 
   const handleAuthenticated = useCallback(
@@ -253,7 +251,7 @@ export default function App() {
 
   return (
     <div className="min-h-screen flex flex-col bg-[#FAF7F2] text-slate-900 dark:bg-[#0E0E12] dark:text-slate-100 transition-colors duration-150">
-      {/* Navigation Header: Admin tab rendered ONLY when authenticated with admin role */}
+      {/* Navigation header with admin sign-in */}
       <Header
         currentTab={currentTab}
         onSelectTab={handleSelectTab}
