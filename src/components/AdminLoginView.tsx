@@ -18,7 +18,9 @@ export const AdminLoginView: React.FC<AdminLoginViewProps> = ({
   onNavigateAdmin,
   onReturnHome,
 }) => {
-  const [statusLoading, setStatusLoading] = useState(true);
+  const statusLoading = false;
+  const [notice, setNotice] = useState('');
+  const owner = 'houtratanakvisoth@gmail.com';
   const [setupRequired, setSetupRequired] = useState(false);
 
   const [username, setUsername] = useState('');
@@ -33,28 +35,6 @@ export const AdminLoginView: React.FC<AdminLoginViewProps> = ({
       return;
     }
 
-    let cancelled = false;
-    blogApi('/api/auth/status')
-      .then((res) => res.json())
-      .then((data) => {
-        if (!cancelled) {
-          setSetupRequired(Boolean(data?.setupRequired));
-          if (data?.setupRequired) {
-            setUsername('admin');
-          }
-          setStatusLoading(false);
-        }
-      })
-      .catch(() => {
-        if (!cancelled) {
-          setError('Unable to reach authentication service.');
-          setStatusLoading(false);
-        }
-      });
-
-    return () => {
-      cancelled = true;
-    };
   }, [authToken, authUser, onNavigateAdmin]);
 
   const handleSubmit = async (e: React.FormEvent) => {
@@ -68,7 +48,26 @@ export const AdminLoginView: React.FC<AdminLoginViewProps> = ({
 
     setSubmitting(true);
     try {
-      const endpoint = setupRequired ? '/api/auth/setup' : '/api/auth/login';
+      if (setupRequired) {
+        const redirect = location.origin + location.pathname;
+        const response = await fetch('https://jsljwqizrfkavewcuzcx.supabase.co/auth/v1/signup?redirect_to=' + encodeURIComponent(redirect), {
+          method: 'POST',
+          headers: { 'Content-Type': 'application/json', apikey: 'sb_publishable_qfs_bNZtFo90aJ6BSS4VxA_sqav5W_s' },
+          body: JSON.stringify({ email: owner, password }),
+        });
+        setSubmitting(false);
+        if (!response.ok) {
+          const error = await response.json().catch(() => ({}));
+          setError(error.msg || 'Unable to send confirmation. Please try again later.');
+          return;
+        }
+        setNotice('Check your inbox and spam folder. Confirm your email, then return here and sign in with your password.');
+        setSetupRequired(false);
+        setPassword('');
+        setConfirmPassword('');
+        return;
+      }
+      const endpoint = '/api/auth/login';
       const res = await blogApi(endpoint, {
         method: 'POST',
         headers: { 'Content-Type': 'application/json' },
@@ -116,7 +115,7 @@ export const AdminLoginView: React.FC<AdminLoginViewProps> = ({
               {setupRequired ? 'FIRST-RUN INITIALIZATION' : 'RESTRICTED GATE'}
             </span>
             <h1 className="mt-2 font-serif-academic text-2xl font-extrabold text-amber-50">
-              {setupRequired ? 'Claim Administrator Access' : 'Administrator Sign-In'}
+              {setupRequired ? 'Set up owner account' : 'Administrator Sign-In'}
             </h1>
           </div>
           <div className="flex h-12 w-12 items-center justify-center rounded-2xl border-2 border-slate-900 bg-amber-300 text-[#A51C30] shadow-[2.5px_2.5px_0px_0px_#000]">
@@ -134,10 +133,11 @@ export const AdminLoginView: React.FC<AdminLoginViewProps> = ({
             <form onSubmit={handleSubmit} className="space-y-4">
               {setupRequired && (
                 <div className="rounded-xl border-2 border-slate-900 bg-amber-50 p-3 text-xs font-semibold text-slate-800 dark:border-slate-700 dark:bg-slate-800 dark:text-amber-100">
-                  No administrator credentials are configured yet. Create your initial admin login below to lock and secure your dashboard.
+                  Choose a unique password. You must verify the owner email before signing in.
                 </div>
               )}
 
+              {notice && <p role="status" className="text-sm font-semibold">{notice}</p>}
               {error && (
                 <div
                   role="alert"
@@ -155,6 +155,7 @@ export const AdminLoginView: React.FC<AdminLoginViewProps> = ({
                   type="email"
                   required
                   autoComplete="username"
+                  readOnly={setupRequired}
                   value={username}
                   onChange={(e) => setUsername(e.target.value)}
                   placeholder="name@example.com"
@@ -164,12 +165,12 @@ export const AdminLoginView: React.FC<AdminLoginViewProps> = ({
 
               <div>
                 <label className="block text-xs font-black text-slate-900 dark:text-slate-200 mb-1 uppercase tracking-wide">
-                  {setupRequired ? 'Choose Passcode (Min 8 Characters)' : 'Passcode'}
+                  {setupRequired ? 'Choose Password (Min 12 Characters)' : 'Password'}
                 </label>
                 <input
                   type="password"
                   required
-                  minLength={setupRequired ? 8 : 1}
+                  minLength={setupRequired ? 12 : 1}
                   autoComplete={setupRequired ? 'new-password' : 'current-password'}
                   value={password}
                   onChange={(e) => setPassword(e.target.value)}
@@ -181,7 +182,7 @@ export const AdminLoginView: React.FC<AdminLoginViewProps> = ({
               {setupRequired && (
                 <div>
                   <label className="block text-xs font-black text-slate-900 dark:text-slate-200 mb-1 uppercase tracking-wide">
-                    Confirm Passcode
+                    Confirm Password
                   </label>
                   <input
                     type="password"
@@ -206,10 +207,18 @@ export const AdminLoginView: React.FC<AdminLoginViewProps> = ({
                   {submitting
                     ? 'AUTHENTICATING...'
                     : setupRequired
-                      ? 'CLAIM ADMIN ACCESS & ENTER'
+                      ? 'SEND CONFIRMATION EMAIL'
                       : 'AUTHENTICATE SESSION'}
                 </span>
               </button>
+              <button type="button" disabled={submitting} className="w-full text-sm underline py-2" onClick={() => {
+                setUsername(owner);
+                setPassword('');
+                setConfirmPassword('');
+                setError('');
+                setNotice('');
+                setSetupRequired(!setupRequired);
+              }}>{setupRequired ? 'Back to sign in' : 'First time? Set up owner account'}</button>
             </form>
           )}
         </div>
