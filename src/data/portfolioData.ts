@@ -250,6 +250,8 @@ export const initialCVData: CVData = {
     {
       name: 'Haang (ហាង)',
       title: 'Restaurant Operating Platform • In Active Development',
+      link: 'https://haang.camboverse.world/',
+      linkLabel: 'Open Haang',
       description: 'Full-Stack Web Application for Restaurant Operations. Centralized platform designed for small-to-medium restaurant owners in Cambodia to streamline daily business workflows, real-time inventory management, automated menu updates, order tracking, and sales analytics.',
       tech: ['Full-Stack Web', 'Inventory Engine', 'Real-Time Analytics', 'Responsive UI'],
     },
