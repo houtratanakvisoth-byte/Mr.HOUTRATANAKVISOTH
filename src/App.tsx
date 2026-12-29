@@ -119,7 +119,13 @@ export default function App() {
         if (!cancelled && data) {
           if (data.profile) setProfile(withGithub(data.profile, initialProfile.github));
           if (data.cvData) {
-            setCvData({ ...data.cvData, projects: mergeProjects(initialCVData.projects, data.cvData.projects) });
+            // The admin cannot edit these sections, so the code holds their current version.
+            setCvData({
+              ...data.cvData,
+              experiences: initialCVData.experiences,
+              certificates: initialCVData.certificates,
+              projects: mergeProjects(initialCVData.projects, data.cvData.projects),
+            });
           }
           if (Array.isArray(data.posts)) setPosts(data.posts);
           if (Array.isArray(data.categories)) setCategories(data.categories);

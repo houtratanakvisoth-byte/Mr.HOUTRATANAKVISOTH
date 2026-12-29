@@ -10,7 +10,7 @@ export const initialProfile: Profile = {
   bioShort: 'Second-year Digital Economics student at NUM International University and Advanced Mathematics Educator with a 100% student pass rate on national exams. Combines quantitative rigor with full-stack web development.',
   bioLong: 'Second-year Digital Economics student at NUM International University with an exceptional foundation in mathematical modeling, data analytics, and digital technology. Demonstrates proven expertise as an academic educator in advanced mathematics, achieving a 100% student pass rate on national examinations. Combines quantitative rigor with strong web development capabilities, project leadership, and strategic communication skills. Dedicated to leveraging digital tools and economic analytics to drive impactful solutions across business and educational environments.',
   avatarUrl: '/assets/aistudio/photo_2026-08-30_11-10-13_8d87d413.jpg',
-  experienceYears: '2023 – Present',
+  experienceYears: '2025 – Present',
   email: 'houtratanakvisoth@gmail.com',
   phone: '+855 977499016',
   linkedin: 'mr-soth-cvs.pages.dev',
@@ -210,13 +210,13 @@ export const initialCVData: CVData = {
   ],
   experiences: [
     {
-      period: '2023 – Present',
+      period: '2025 – Present',
       role: 'Senior Grade 12 Mathematics Educator',
       company: 'START UP COMMUNITY • Phnom Penh, Cambodia',
       description: 'Design and deliver comprehensive mathematics curricula for Grade 12 students preparing for the Cambodian National High School Examination (Bac II), focusing on calculus, probability, geometry, and algebra. Achieved an outstanding 100% pass rate among all enrolled students in the 2026 Bac II National Examination, with top-tier individual subject scores. Develop original practice exams, problem sets, and interactive learning frameworks. Conduct bi-weekly evaluations and customized 1-on-1 mentorship.',
     },
     {
-      period: '2024',
+      period: '2025',
       role: 'Marketing & Commercial Strategy Intern',
       company: 'Spring Corporate Internship Program • Phnom Penh, Cambodia',
       description: 'Executed market analysis, business customer outreach, sales strategy frameworks, and commercial operations reporting.',
@@ -247,13 +247,13 @@ export const initialCVData: CVData = {
     },
     {
       name: 'Cambodia Interactive Travel Map',
-      title: 'Front-End Cultural & Geographic Explorer • Lead Developer (2024)',
+      title: 'Front-End Cultural & Geographic Explorer • Lead Developer (2025)',
       description: 'Interactive web-based geographical platform detailing cultural landmarks, historical sites, and regional highlights across all Cambodian provinces with responsive mapping and dynamic data filtering.',
       tech: ['Web Mapping', 'Geolocation', 'Interactive SVG', 'Dynamic Filtering'],
     },
     {
       name: 'Pink Messenger',
-      title: 'Real-Time Chat & Video Call Platform • Project Developer (2024)',
+      title: 'Real-Time Chat & Video Call Platform • Project Developer (2025)',
       link: 'https://pink-messenger.onrender.com/',
       description: 'Web communication tool incorporating live instant messaging, audio transmission, and interactive video conferencing functionality with cross-browser compatibility and optimized real-time data streaming.',
       tech: ['WebRTC', 'Audio/Video Streaming', 'Instant Messaging', 'Responsive Web'],
@@ -261,32 +261,32 @@ export const initialCVData: CVData = {
   ],
   certificates: [
     {
-      year: '2024 – Present',
+      year: '2025 – Present',
       title: 'Bachelor of Science in Digital Economics (Year 2)',
       issuer: 'NUM International University • Phnom Penh, Cambodia',
     },
     {
-      year: '2022 – 2024',
+      year: '2023 – 2025',
       title: 'High School Diploma (Bac II) – Grade B (High Distinction in Math, Physics & Logic)',
       issuer: 'Cheasim Sonthormuk High School • Phnom Penh, Cambodia',
     },
     {
-      year: '2023',
+      year: '2024',
       title: 'Angkor Mathematics Competition – Official Certificate of Excellence',
       issuer: 'Angkor Mathematics Organization',
     },
     {
-      year: '2023',
+      year: '2024',
       title: 'National Public Speaking & Debate Championship – Top 8 Finalist (Out of 34 Teams)',
       issuer: 'National Debate Federation of Cambodia',
     },
     {
-      year: '2024',
+      year: '2025',
       title: 'Spring Corporate Internship Certificate (Marketing, Sales & Strategic Operations)',
       issuer: 'Spring Corporate Program',
     },
     {
-      year: '2018 – 2023',
+      year: '2019 – 2024',
       title: 'General English & Secondary Education Certificate',
       issuer: 'Beltie International School • Phnom Penh, Cambodia',
     },
