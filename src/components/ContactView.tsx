@@ -3,6 +3,7 @@ import React, { useState } from 'react';
 import { Mail, Phone, MapPin, Linkedin, Send, CheckCircle2, ShieldAlert } from 'lucide-react';
 import { Profile } from '../types';
 
+import { isOnSite } from '../utils/portfolioUtils';
 import { toSafeUrl } from '../utils/urlUtils';
 
 interface ContactViewProps {
@@ -199,7 +200,7 @@ export const ContactView: React.FC<ContactViewProps> = ({ profile }) => {
 
             <li className="py-3 flex flex-col">
               <span className="font-bold text-slate-500 uppercase tracking-wide text-[10px]">
-                Professional Network
+                {isOnSite(profile.linkedin, 'linkedin.com') ? 'Professional Network' : 'Portfolio Website'}
               </span>
               <a
                 href={toSafeUrl(profile.linkedin, 'https')}

@@ -14,7 +14,7 @@ export const initialProfile: Profile = {
   email: 'houtratanakvisoth@gmail.com',
   phone: '+855 977499016',
   linkedin: 'mr-soth-cvs.pages.dev',
-  github: 'mr-soth-cvs.pages.dev',
+  github: 'https://github.com/houtratanakvisoth-byte',
 };
 
 export const initialAboutStats: AboutStats = {
@@ -224,23 +224,37 @@ export const initialCVData: CVData = {
   ],
   projects: [
     {
+      name: 'Student Hub',
+      title: 'Grade 12 BacII Study App • Creator (2026)',
+      link: 'https://soth-for-student.brongtthx.workers.dev/en',
+      linkLabel: 'Open Student Hub',
+      description: 'Free study app in Khmer and English for Grade 12 students in Cambodia preparing for the BacII exam. Offers past papers from 2012 to 2024 in 11 subjects, maths quizzes with instant scores, live class quiz battles, an exam countdown, and homework hand-in. It installs on phones and computers.',
+      tech: ['Installable Web App', 'Khmer & English', 'Live Quiz Battles', 'Supabase', 'Cloudflare Workers'],
+    },
+    {
+      name: 'SOTH Restaurant',
+      title: 'Telegram Ordering & Kitchen Dashboard (2026)',
+      link: 'https://soth-restaurant.brongtthx.workers.dev/',
+      linkLabel: 'Open staff sign-in',
+      description: 'Restaurant ordering system built around a Telegram bot. Customers browse the menu, fill a cart, place and track orders in the chat, and pay cash on receipt. Staff use a private web dashboard to manage orders, dishes, stock and customers, with low-stock warnings and order updates sent through Telegram.',
+      tech: ['Telegram Bot', 'Order Tracking', 'Stock Management', 'Supabase', 'Cloudflare Workers'],
+    },
+    {
       name: 'Haang (ហាង)',
       title: 'Restaurant Operating Platform • In Active Development',
-      link: 'https://mr-soth-cvs.pages.dev',
       description: 'Full-Stack Web Application for Restaurant Operations. Centralized platform designed for small-to-medium restaurant owners in Cambodia to streamline daily business workflows, real-time inventory management, automated menu updates, order tracking, and sales analytics.',
       tech: ['Full-Stack Web', 'Inventory Engine', 'Real-Time Analytics', 'Responsive UI'],
     },
     {
       name: 'Cambodia Interactive Travel Map',
       title: 'Front-End Cultural & Geographic Explorer • Lead Developer (2024)',
-      link: 'https://mr-soth-cvs.pages.dev',
       description: 'Interactive web-based geographical platform detailing cultural landmarks, historical sites, and regional highlights across all Cambodian provinces with responsive mapping and dynamic data filtering.',
       tech: ['Web Mapping', 'Geolocation', 'Interactive SVG', 'Dynamic Filtering'],
     },
     {
       name: 'Pink Messenger',
       title: 'Real-Time Chat & Video Call Platform • Project Developer (2024)',
-      link: 'https://mr-soth-cvs.pages.dev',
+      link: 'https://pink-messenger.onrender.com/',
       description: 'Web communication tool incorporating live instant messaging, audio transmission, and interactive video conferencing functionality with cross-browser compatibility and optimized real-time data streaming.',
       tech: ['WebRTC', 'Audio/Video Streaming', 'Instant Messaging', 'Responsive Web'],
     },

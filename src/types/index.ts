@@ -34,7 +34,7 @@ export interface CVData {
   personalData: { label: string; value: string }[];
   skills: { category: string; items: string[] }[];
   experiences: { period: string; role: string; company: string; description?: string }[];
-  projects: { name: string; title: string; link?: string; description: string; tech: string[] }[];
+  projects: { name: string; title: string; link?: string; linkLabel?: string; description: string; tech: string[] }[];
   certificates: { year: string; title: string; issuer: string }[];
   languages: { language: string; proficiency: string }[];
 }
@@ -46,7 +46,7 @@ export interface AboutStats {
   customSystems: string;
 }
 
-export type NavTab = 'home' | 'blog' | 'cv' | 'about' | 'contact';
+export type NavTab = 'home' | 'projects' | 'blog' | 'cv' | 'about' | 'contact';
 
 export type AppRoute = NavTab | 'admin' | 'admin-login';
 

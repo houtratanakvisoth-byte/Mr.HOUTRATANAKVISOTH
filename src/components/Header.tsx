@@ -31,6 +31,7 @@ export const Header: React.FC<HeaderProps> = ({
 
   const navItems: { id: NavTab; label: string }[] = [
     { id: 'home', label: 'Home' },
+    { id: 'projects', label: 'Projects' },
     { id: 'blog', label: 'Blog' },
     { id: 'cv', label: 'CV' },
     { id: 'about', label: 'About' },
@@ -52,11 +53,11 @@ export const Header: React.FC<HeaderProps> = ({
   return (
     <header className="sticky top-0 z-40 w-full border-b-[2.5px] border-slate-900 bg-[#FAF7F2]/95 backdrop-blur-md dark:border-slate-800 dark:bg-[#12131a]/95">
       {/* Top Harvard Academic Ribbon */}
-      <div className="bg-[#A51C30] text-amber-100 text-[10px] font-bold tracking-widest text-center py-0.5 border-b border-slate-900 flex items-center justify-center gap-2">
+      <div className="bg-[#A51C30] text-amber-100 text-[10px] font-bold tracking-widest text-center px-4 py-0.5 border-b border-slate-900 flex flex-wrap items-center justify-center gap-x-2">
         <span>★ VERITAS IN MATHEMATICA & DIGITALIS</span>
-        <span>•</span>
+        <span className="hidden sm:inline">•</span>
         <span>NUM INTERNATIONAL UNIVERSITY</span>
-        <span>•</span>
+        <span className="hidden sm:inline">•</span>
         <span>HOUT RATANAKVISOTH ★</span>
       </div>
 
@@ -94,7 +95,7 @@ export const Header: React.FC<HeaderProps> = ({
         </div>
 
         {/* Desktop Navigation with Comic Tabs */}
-        <nav className="hidden md:flex items-center gap-1.5">
+        <nav className="hidden lg:flex items-center gap-1.5">
           {navItems.map((item) => {
             const isActive = !isAdminRoute && currentTab === item.id;
             return (
@@ -136,12 +137,7 @@ export const Header: React.FC<HeaderProps> = ({
             <input
               type="text"
               value={searchQuery}
-              onChange={(e) => {
-                onSearchChange(e.target.value);
-                if (currentTab !== 'blog' && e.target.value) {
-                  onSelectTab('blog');
-                }
-              }}
+              onChange={(e) => onSearchChange(e.target.value)}
               placeholder="Search chronicles..."
               aria-label="Search posts"
               className="w-full rounded-xl border-2 border-slate-900 bg-white py-1.5 pl-8 pr-3 text-xs font-medium text-slate-900 shadow-[2px_2px_0px_0px_#18181b] placeholder-slate-400 focus:bg-amber-50/50 focus:outline-none dark:border-slate-700 dark:bg-slate-900 dark:text-slate-100 dark:shadow-[2px_2px_0px_0px_#A51C30]"
@@ -161,7 +157,7 @@ export const Header: React.FC<HeaderProps> = ({
           <button
             onClick={() => setMobileMenuOpen(!mobileMenuOpen)}
             aria-label="Toggle navigation menu"
-            className="flex h-9 w-9 items-center justify-center rounded-xl border-2 border-slate-900 bg-white text-slate-900 shadow-[2px_2px_0px_0px_#18181b] md:hidden dark:border-slate-700 dark:bg-slate-800 dark:text-slate-200"
+            className="flex h-9 w-9 items-center justify-center rounded-xl border-2 border-slate-900 bg-white text-slate-900 shadow-[2px_2px_0px_0px_#18181b] lg:hidden dark:border-slate-700 dark:bg-slate-800 dark:text-slate-200"
           >
             {mobileMenuOpen ? <X className="h-5 w-5" /> : <Menu className="h-5 w-5" />}
           </button>
@@ -170,19 +166,14 @@ export const Header: React.FC<HeaderProps> = ({
 
       {/* Mobile Drawer */}
       {mobileMenuOpen && (
-        <div className="border-b-2 border-slate-900 bg-[#FAF7F2] px-4 py-4 md:hidden dark:border-slate-800 dark:bg-[#12131a]">
+        <div className="border-b-2 border-slate-900 bg-[#FAF7F2] px-4 py-4 lg:hidden dark:border-slate-800 dark:bg-[#12131a]">
           <div className="mb-3">
             <div className="relative w-full">
               <Search className="absolute left-3 top-1/2 h-4 w-4 -translate-y-1/2 text-slate-500" />
               <input
                 type="text"
                 value={searchQuery}
-                onChange={(e) => {
-                  onSearchChange(e.target.value);
-                  if (currentTab !== 'blog' && e.target.value) {
-                    onSelectTab('blog');
-                  }
-                }}
+                onChange={(e) => onSearchChange(e.target.value)}
                 placeholder="Search chronicles..."
                 className="w-full rounded-xl border-2 border-slate-900 bg-white py-2 pl-9 pr-3 text-xs font-semibold text-slate-900 shadow-[2px_2px_0px_0px_#000] dark:border-slate-700 dark:bg-slate-800 dark:text-slate-100"
               />

@@ -1,5 +1,5 @@
 import { blogApi } from '../cloud';
-import React, { useState, useEffect, useCallback } from 'react';
+import React, { useState, useEffect, useCallback, useRef } from 'react';
 import {
   Shield,
   LogOut,
@@ -76,12 +76,16 @@ export const AdminDashboardView: React.FC<AdminDashboardViewProps> = ({
     setTimeout(() => setNotice(''), 4000);
   };
 
+  // Load once. A renewed token must not reload the forms over unsaved edits.
+  const tokenRef = useRef(authToken);
+  tokenRef.current = authToken;
+
   const fetchOverview = useCallback(async () => {
     setLoading(true);
     setError('');
     try {
       const res = await blogApi('/api/admin/overview', {
-        headers: { Authorization: `Bearer ${authToken}` },
+        headers: { Authorization: `Bearer ${tokenRef.current}` },
       });
       if (res.status === 401 || res.status === 403) {
         onLogout();
@@ -105,7 +109,7 @@ export const AdminDashboardView: React.FC<AdminDashboardViewProps> = ({
     } finally {
       setLoading(false);
     }
-  }, [authToken, onLogout, onPortfolioUpdated]);
+  }, [onLogout, onPortfolioUpdated]);
 
   useEffect(() => {
     fetchOverview();
@@ -210,6 +214,7 @@ export const AdminDashboardView: React.FC<AdminDashboardViewProps> = ({
   };
 
   const handleDeletePost = async (postId: string) => {
+    if (!window.confirm('Delete this article? This cannot be undone.')) return;
     setError('');
     try {
       const res = await blogApi(`/api/admin/posts/${postId}`, {
@@ -229,6 +234,7 @@ export const AdminDashboardView: React.FC<AdminDashboardViewProps> = ({
   };
 
   const handleDeleteMessage = async (msgId: string) => {
+    if (!window.confirm('Delete this message? This cannot be undone.')) return;
     try {
       const res = await blogApi(`/api/admin/messages/${msgId}`, {
         method: 'DELETE',
@@ -573,6 +579,26 @@ export const AdminDashboardView: React.FC<AdminDashboardViewProps> = ({
                     type="text"
                     value={profileForm.phone}
                     onChange={(e) => setProfileForm({ ...profileForm, phone: e.target.value })}
+                    className="w-full rounded-xl border-2 border-slate-900 bg-amber-50/40 px-3 py-2 text-xs font-semibold text-slate-900 dark:border-slate-700 dark:bg-slate-900 dark:text-slate-100"
+                  />
+                </div>
+                <div>
+                  <label className="block text-xs font-bold mb-1 uppercase">LinkedIn or website</label>
+                  <input
+                    type="text"
+                    value={profileForm.linkedin}
+                    placeholder="https://www.linkedin.com/in/..."
+                    onChange={(e) => setProfileForm({ ...profileForm, linkedin: e.target.value })}
+                    className="w-full rounded-xl border-2 border-slate-900 bg-amber-50/40 px-3 py-2 text-xs font-semibold text-slate-900 dark:border-slate-700 dark:bg-slate-900 dark:text-slate-100"
+                  />
+                </div>
+                <div>
+                  <label className="block text-xs font-bold mb-1 uppercase">GitHub</label>
+                  <input
+                    type="text"
+                    value={profileForm.github}
+                    placeholder="https://github.com/..."
+                    onChange={(e) => setProfileForm({ ...profileForm, github: e.target.value })}
                     className="w-full rounded-xl border-2 border-slate-900 bg-amber-50/40 px-3 py-2 text-xs font-semibold text-slate-900 dark:border-slate-700 dark:bg-slate-900 dark:text-slate-100"
                   />
                 </div>

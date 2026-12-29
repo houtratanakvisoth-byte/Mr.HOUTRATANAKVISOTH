@@ -2,6 +2,7 @@ import React from 'react';
 import { NavTab, Profile } from '../types';
 import { Linkedin, Github, Mail, Shield } from 'lucide-react';
 
+import { isOnSite } from '../utils/portfolioUtils';
 import { toSafeUrl } from '../utils/urlUtils';
 
 interface FooterProps {
@@ -60,6 +61,14 @@ export const Footer: React.FC<FooterProps> = ({
               </li>
               <li>
                 <button
+                  onClick={() => onSelectTab('projects')}
+                  className="text-slate-700 hover:text-[#A51C30] dark:text-slate-300 dark:hover:text-rose-400"
+                >
+                  Projects
+                </button>
+              </li>
+              <li>
+                <button
                   onClick={() => onSelectTab('cv')}
                   className="text-slate-700 hover:text-[#A51C30] dark:text-slate-300 dark:hover:text-rose-400"
                 >
@@ -110,7 +119,7 @@ export const Footer: React.FC<FooterProps> = ({
                   className="flex items-center gap-1.5 text-slate-700 hover:text-[#A51C30] dark:text-slate-300 dark:hover:text-rose-400"
                 >
                   <Linkedin className="h-3.5 w-3.5 text-[#A51C30]" />
-                  <span>LinkedIn Network</span>
+                  <span>{isOnSite(profile.linkedin, 'linkedin.com') ? 'LinkedIn Network' : 'Portfolio website'}</span>
                 </a>
               </li>
               {profile.github && (
@@ -132,7 +141,7 @@ export const Footer: React.FC<FooterProps> = ({
                   className="flex items-center gap-1.5 text-slate-700 hover:text-[#A51C30] dark:text-slate-300 dark:hover:text-rose-400"
                 >
                   <Mail className="h-3.5 w-3.5 text-[#A51C30]" />
-                  <span>{profile.email}</span>
+                  <span className="min-w-0 break-all">{profile.email}</span>
                 </a>
               </li>
             </ul>

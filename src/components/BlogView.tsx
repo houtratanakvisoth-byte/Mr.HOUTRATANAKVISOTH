@@ -1,5 +1,6 @@
 import React from 'react';
 import { Search, X, ArrowRight, Eye, Clock, Calendar, Bookmark } from 'lucide-react';
+import { CoverImage } from './CoverImage';
 import { Post } from '../types';
 import { filterPosts } from '../utils/blogUtils';
 
@@ -161,7 +162,8 @@ export const BlogView: React.FC<BlogViewProps> = ({
             >
               {/* Thumbnail */}
               <div className="relative aspect-16/9 w-full sm:w-56 sm:shrink-0 overflow-hidden rounded-xl border-2 border-slate-900 bg-slate-100 shadow-[2px_2px_0px_0px_#18181b] dark:border-slate-700 dark:bg-slate-800">
-                <img
+                <CoverImage
+                  label={post.category}
                   src={post.coverImage}
                   alt={post.title}
                   className="h-full w-full object-cover transition-transform duration-300 group-hover:scale-105"

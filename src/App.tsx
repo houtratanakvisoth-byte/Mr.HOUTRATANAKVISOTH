@@ -1,10 +1,11 @@
 import { admin, auth, blogApi } from './cloud';
-import React, { useState, useEffect, useCallback } from 'react';
+import React, { useState, useEffect, useCallback, useRef } from 'react';
 import { Header } from './components/Header';
 import { Sidebar } from './components/Sidebar';
 import { Footer } from './components/Footer';
 import { HomeView } from './components/HomeView';
 import { BlogView } from './components/BlogView';
+import { ProjectsView } from './components/ProjectsView';
 import { CVView } from './components/CVView';
 import { AboutView } from './components/AboutView';
 import { ContactView } from './components/ContactView';
@@ -18,7 +19,19 @@ import {
   initialPosts,
   initialCVData,
 } from './data/portfolioData';
+import { mergeProjects, withGithub } from './utils/portfolioUtils';
 import { AppRoute, AuthUser, NavTab, Post, Profile, CVData } from './types';
+
+/** Article address in the hash, such as #/blog/my-article. */
+function parsePostSlug(): string {
+  const match = window.location.hash.match(/^#\/?blog\/([^/]+)\/?$/i);
+  if (!match) return '';
+  try {
+    return decodeURIComponent(match[1]);
+  } catch {
+    return '';
+  }
+}
 
 function parseRouteFromLocation(): AppRoute {
   if (typeof window === 'undefined') return 'home';
@@ -30,7 +43,8 @@ function parseRouteFromLocation(): AppRoute {
     if (clean === 'admin/login') return 'admin-login';
     if (clean === 'admin' || clean.startsWith('admin/')) return 'admin';
     if (clean === 'home' || clean === '') return 'home';
-    if (clean === 'blog' || clean === 'cv' || clean === 'about' || clean === 'contact') {
+    if (clean.startsWith('blog/')) return 'blog';
+    if (clean === 'projects' || clean === 'blog' || clean === 'cv' || clean === 'about' || clean === 'contact') {
       return clean as NavTab;
     }
     return null;
@@ -86,7 +100,8 @@ export default function App() {
 
   // Route & Filter states
   const [currentRoute, setCurrentRoute] = useState<AppRoute>(() => parseRouteFromLocation());
-  const [activePost, setActivePost] = useState<Post | null>(null);
+  const [postSlug, setPostSlug] = useState(() => parsePostSlug());
+  const activePost = postSlug ? posts.find((p) => p.slug === postSlug) || null : null;
   const [searchQuery, setSearchQuery] = useState('');
   const [selectedCategory, setSelectedCategory] = useState('All');
   const [selectedTag, setSelectedTag] = useState('');
@@ -102,8 +117,10 @@ export default function App() {
       .then((res) => (res.ok ? res.json() : null))
       .then((data) => {
         if (!cancelled && data) {
-          if (data.profile) setProfile(data.profile);
-          if (data.cvData) setCvData(data.cvData);
+          if (data.profile) setProfile(withGithub(data.profile, initialProfile.github));
+          if (data.cvData) {
+            setCvData({ ...data.cvData, projects: mergeProjects(initialCVData.projects, data.cvData.projects) });
+          }
           if (Array.isArray(data.posts)) setPosts(data.posts);
           if (Array.isArray(data.categories)) setCategories(data.categories);
         }
@@ -128,10 +145,23 @@ export default function App() {
     }
   }, [darkMode]);
 
+  // Paper is white, so print with the light colours and restore the theme afterwards.
+  useEffect(() => {
+    const root = document.documentElement;
+    const before = () => root.classList.remove('dark');
+    const after = () => root.classList.toggle('dark', darkMode);
+    window.addEventListener('beforeprint', before);
+    window.addEventListener('afterprint', after);
+    return () => {
+      window.removeEventListener('beforeprint', before);
+      window.removeEventListener('afterprint', after);
+    };
+  }, [darkMode]);
+
   // Sync browser Back/Forward & direct hash navigation
   useEffect(() => {
     const syncFromBrowser = () => {
-      setActivePost(null);
+      setPostSlug(parsePostSlug());
       setCurrentRoute(parseRouteFromLocation());
     };
     window.addEventListener('popstate', syncFromBrowser);
@@ -142,10 +172,10 @@ export default function App() {
     };
   }, []);
 
-  const navigateTo = useCallback((route: AppRoute, replace = false) => {
-    setActivePost(null);
+  const navigateTo = useCallback((route: AppRoute, replace = false, slug = '') => {
+    setPostSlug(slug);
     setCurrentRoute(route);
-    const targetPath = import.meta.env.BASE_URL + '#' + routeToPath(route);
+    const targetPath = import.meta.env.BASE_URL + '#' + routeToPath(route) + (slug ? '/' + encodeURIComponent(slug) : '');
     if (window.location.pathname + window.location.hash !== targetPath) {
       if (replace) {
         window.history.replaceState({}, '', targetPath);
@@ -168,14 +198,22 @@ export default function App() {
   }, [isAdmin, navigateTo]);
 
   const [loginError, setLoginError] = useState('');
+  const verifiedUserId = useRef<string | null>(null);
   useEffect(() => {
     let generation = 0;
     const { data } = auth.onAuthStateChange((event, session) => {
       const current = ++generation;
       if (!session) {
+        verifiedUserId.current = null;
         setAuthUser(null);
         setAuthToken(null);
         setAuthChecking(false);
+        return;
+      }
+      // The Auth client repeats SIGNED_IN whenever the tab regains focus. Keep the
+      // dashboard mounted for the owner already verified, so unsaved text survives.
+      if (verifiedUserId.current === session.user.id) {
+        setAuthToken(session.access_token);
         return;
       }
       if (event !== 'TOKEN_REFRESHED') setAuthChecking(true);
@@ -185,6 +223,7 @@ export default function App() {
         try {
           const user = await admin(session.access_token);
           if (current !== generation) return;
+          verifiedUserId.current = session.user.id;
           setAuthToken(session.access_token);
           setAuthUser({ username: user.username, role: 'admin' });
           setLoginError('');
@@ -209,6 +248,7 @@ export default function App() {
   }, [navigateTo]);
 
   const handleLogout = useCallback(async () => {
+    verifiedUserId.current = null;
     setAuthToken(null);
     setAuthUser(null);
     navigateTo('home', true);
@@ -221,7 +261,7 @@ export default function App() {
 
   const handlePortfolioUpdated = useCallback(
     (update: { profile?: Profile; posts?: Post[]; categories?: string[] }) => {
-      if (update.profile) setProfile(update.profile);
+      if (update.profile) setProfile(withGithub(update.profile, initialProfile.github));
       if (update.posts) setPosts(update.posts);
       if (update.categories) setCategories(update.categories);
     },
@@ -230,17 +270,25 @@ export default function App() {
 
   const handleSelectCategory = (cat: string) => {
     setSelectedCategory(cat);
+    setSelectedTag('');
+    setSearchQuery('');
     navigateTo('blog');
   };
 
   const handleSelectTag = (tag: string) => {
     setSelectedTag(tag);
+    setSelectedCategory('All');
+    setSearchQuery('');
     navigateTo('blog');
   };
 
   const handleSelectPost = (post: Post) => {
-    setActivePost(post);
-    window.scrollTo({ top: 0, behavior: 'smooth' });
+    navigateTo('blog', false, post.slug);
+  };
+
+  const handleHeaderSearch = (query: string) => {
+    setSearchQuery(query);
+    if (query && (currentRoute !== 'blog' || activePost)) navigateTo('blog');
   };
 
   const isCVTab = currentRoute === 'cv' && !activePost;
@@ -255,7 +303,7 @@ export default function App() {
         darkMode={darkMode}
         onToggleDarkMode={() => setDarkMode(!darkMode)}
         searchQuery={searchQuery}
-        onSearchChange={setSearchQuery}
+        onSearchChange={handleHeaderSearch}
         isAdmin={isAdmin}
         isAdminRoute={isAdminRoute}
         onSelectAdmin={handleSelectAdmin}
@@ -298,7 +346,7 @@ export default function App() {
           <div className="max-w-4xl mx-auto">
             <PostDetailView
               post={activePost}
-              onBack={() => setActivePost(null)}
+              onBack={() => navigateTo('blog')}
               onSelectTag={handleSelectTag}
             />
           </div>
@@ -322,6 +370,8 @@ export default function App() {
                   onSelectPost={handleSelectPost}
                 />
               )}
+
+              {currentRoute === 'projects' && <ProjectsView projects={cvData.projects} />}
 
               {currentRoute === 'blog' && (
                 <BlogView

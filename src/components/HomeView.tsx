@@ -1,5 +1,6 @@
 import React from 'react';
-import { ArrowRight, BookOpen, FileText, Bookmark, Sparkles, Award } from 'lucide-react';
+import { ArrowRight, BookOpen, FolderKanban, FileText, Bookmark, Sparkles, Award } from 'lucide-react';
+import { CoverImage } from './CoverImage';
 import { Profile, Post, NavTab } from '../types';
 
 interface HomeViewProps {
@@ -62,6 +63,14 @@ export const HomeView: React.FC<HomeViewProps> = ({
             </button>
 
             <button
+              onClick={() => onSelectTab('projects')}
+              className="comic-btn inline-flex items-center gap-2 rounded-xl bg-amber-300 px-5 py-2.5 text-xs sm:text-sm font-black text-slate-950 hover:bg-amber-400"
+            >
+              <FolderKanban className="h-4 w-4 text-[#A51C30]" />
+              <span>SEE MY PROJECTS</span>
+            </button>
+
+            <button
               onClick={() => onSelectTab('cv')}
               className="comic-btn inline-flex items-center gap-2 rounded-xl bg-white px-5 py-2.5 text-xs sm:text-sm font-black text-slate-950 hover:bg-amber-50 dark:bg-slate-800 dark:text-amber-100"
             >
@@ -115,7 +124,8 @@ export const HomeView: React.FC<HomeViewProps> = ({
           >
             {/* Featured Image with Comic Vignette Overlay */}
             <div className="relative aspect-16/9 w-full overflow-hidden bg-slate-900 sm:aspect-21/9 border-b-2 border-slate-900">
-              <img
+              <CoverImage
+                label={featuredPost.category}
                 src={featuredPost.coverImage}
                 alt={featuredPost.title}
                 className="h-full w-full object-cover transition-transform duration-500 group-hover:scale-103"
@@ -166,7 +176,8 @@ export const HomeView: React.FC<HomeViewProps> = ({
             >
               {/* Thumbnail with Comic Inking Frame */}
               <div className="relative aspect-16/9 w-full sm:w-52 sm:shrink-0 overflow-hidden rounded-xl border-2 border-slate-900 bg-slate-100 shadow-[2px_2px_0px_0px_#18181b] dark:border-slate-700 dark:bg-slate-800">
-                <img
+                <CoverImage
+                  label={post.category}
                   src={post.coverImage}
                   alt={post.title}
                   className="h-full w-full object-cover transition-transform duration-300 group-hover:scale-105"

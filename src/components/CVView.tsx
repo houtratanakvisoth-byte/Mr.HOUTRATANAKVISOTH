@@ -1,6 +1,7 @@
 import React from 'react';
 import { Printer, Mail, Phone, MapPin, Linkedin, ExternalLink, Award, Shield, GraduationCap, Globe2 } from 'lucide-react';
 import { Profile, CVData } from '../types';
+import { isOnSite } from '../utils/portfolioUtils';
 import { toSafeUrl } from '../utils/urlUtils';
 
 interface CVViewProps {
@@ -70,7 +71,7 @@ export const CVView: React.FC<CVViewProps> = ({ profile, cvData }) => {
                   rel="noreferrer"
                   className="hover:text-[#A51C30] underline"
                 >
-                  LinkedIn
+                  {isOnSite(profile.linkedin, 'linkedin.com') ? 'LinkedIn' : 'Portfolio website'}
                 </a>
               </div>
             </div>
@@ -200,6 +201,7 @@ export const CVView: React.FC<CVViewProps> = ({ profile, cvData }) => {
                       href={toSafeUrl(proj.link, 'https')}
                       target="_blank"
                       rel="noreferrer"
+                      aria-label={`Open ${proj.name}`}
                       className="text-[#A51C30] hover:scale-110 transition dark:text-rose-400"
                     >
                       <ExternalLink className="h-4 w-4" />
