@@ -1,6 +1,7 @@
 import React, { useState } from 'react';
 import { Search, Moon, Sun, Menu, X, Shield, Award } from 'lucide-react';
 import { NavTab, Profile } from '../types';
+import { SiteLink } from './SiteLink';
 
 interface HeaderProps {
   currentTab: NavTab;
@@ -63,8 +64,9 @@ export const Header: React.FC<HeaderProps> = ({
 
       <div className="mx-auto flex max-w-7xl items-center justify-between px-4 py-3 sm:px-6 lg:px-8">
         {/* Brand / Logo: Harvard Shield Emblem + Comic Inking */}
-        <div
-          onClick={() => handleNavClick('home')}
+        <SiteLink
+          to="home"
+          onNavigate={() => handleNavClick('home')}
           className="flex cursor-pointer items-center gap-3 transition hover:scale-102"
         >
           <div className="relative flex h-11 w-11 shrink-0 items-center justify-center rounded-xl bg-[#A51C30] font-black text-amber-200 border-2 border-slate-900 shadow-[3px_3px_0px_0px_#18181b] dark:border-slate-700 dark:shadow-[3px_3px_0px_0px_#A51C30]">
@@ -92,16 +94,17 @@ export const Header: React.FC<HeaderProps> = ({
               {profile.role}
             </div>
           </div>
-        </div>
+        </SiteLink>
 
         {/* Desktop Navigation with Comic Tabs */}
         <nav className="hidden lg:flex items-center gap-1.5">
           {navItems.map((item) => {
             const isActive = !isAdminRoute && currentTab === item.id;
             return (
-              <button
+              <SiteLink
                 key={item.id}
-                onClick={() => handleNavClick(item.id)}
+                to={item.id}
+                onNavigate={() => handleNavClick(item.id)}
                 className={`rounded-lg px-3.5 py-1.5 text-xs font-bold transition ${
                   isActive
                     ? 'bg-[#A51C30] text-amber-50 border-2 border-slate-900 shadow-[2.5px_2.5px_0px_0px_#18181b] dark:border-slate-700 dark:shadow-[2.5px_2.5px_0px_0px_#C92A42]'
@@ -109,7 +112,7 @@ export const Header: React.FC<HeaderProps> = ({
                 }`}
               >
                 {item.label}
-              </button>
+              </SiteLink>
             );
           })}
 
@@ -181,9 +184,10 @@ export const Header: React.FC<HeaderProps> = ({
           </div>
           <div className="flex flex-col gap-1.5">
             {navItems.map((item) => (
-              <button
+              <SiteLink
                 key={item.id}
-                onClick={() => handleNavClick(item.id)}
+                to={item.id}
+                onNavigate={() => handleNavClick(item.id)}
                 className={`flex items-center rounded-xl border-2 border-slate-900 px-3 py-2 text-left text-xs font-bold ${
                   !isAdminRoute && currentTab === item.id
                     ? 'bg-[#A51C30] text-white shadow-[2px_2px_0px_0px_#000]'
@@ -191,7 +195,7 @@ export const Header: React.FC<HeaderProps> = ({
                 }`}
               >
                 {item.label}
-              </button>
+              </SiteLink>
             ))}
 
             {isAdmin && onSelectAdmin && (

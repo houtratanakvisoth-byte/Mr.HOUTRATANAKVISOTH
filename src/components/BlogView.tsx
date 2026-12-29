@@ -1,6 +1,7 @@
 import React from 'react';
 import { Search, X, ArrowRight, Eye, Clock, Calendar, Bookmark } from 'lucide-react';
 import { CoverImage } from './CoverImage';
+import { SiteLink } from './SiteLink';
 import { Post } from '../types';
 import { filterPosts } from '../utils/blogUtils';
 
@@ -202,7 +203,7 @@ export const BlogView: React.FC<BlogViewProps> = ({
                   </div>
 
                   <h2 className="mt-2 font-serif-academic text-lg font-bold text-slate-950 group-hover:text-[#A51C30] dark:text-amber-50 dark:group-hover:text-rose-400 transition-colors">
-                    {post.title}
+                    <SiteLink to="blog" slug={post.slug} onNavigate={() => onSelectPost(post)}>{post.title}</SiteLink>
                   </h2>
 
                   <p className="mt-2 text-xs sm:text-sm text-slate-700 font-medium line-clamp-2 dark:text-slate-300 leading-relaxed">

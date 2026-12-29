@@ -185,7 +185,7 @@ export const ContactView: React.FC<ContactViewProps> = ({ profile }) => {
               </a>
             </li>
 
-            <li className="py-3 flex flex-col">
+            {profile.phone && <li className="py-3 flex flex-col">
               <span className="font-bold text-slate-500 uppercase tracking-wide text-[10px]">
                 Voice & Signal
               </span>
@@ -196,7 +196,7 @@ export const ContactView: React.FC<ContactViewProps> = ({ profile }) => {
                 <Phone className="h-3.5 w-3.5 text-[#A51C30]" />
                 <span>{profile.phone}</span>
               </a>
-            </li>
+            </li>}
 
             <li className="py-3 flex flex-col">
               <span className="font-bold text-slate-500 uppercase tracking-wide text-[10px]">

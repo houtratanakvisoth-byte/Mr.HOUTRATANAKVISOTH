@@ -1,4 +1,5 @@
 import { CVData, Post, Profile } from '../types';
+import { initialCategories, initialCVData, initialPosts, initialProfile } from '../data/portfolioData';
 
 type Project = CVData['projects'][number];
 
@@ -30,4 +31,33 @@ export function isOnSite(address: string | undefined, site: string): boolean {
 
 export function withGithub(profile: Profile, fallback: string): Profile {
   return isOnSite(profile.github, 'github.com') ? profile : { ...profile, github: fallback };
+}
+
+/** Content saved in the database. */
+export interface SavedPortfolio {
+  profile?: Profile;
+  cvData?: CVData;
+  posts?: Post[];
+  categories?: string[];
+}
+
+/** Saved content, with the bundled content for anything missing. */
+export function applySaved(saved: SavedPortfolio | null) {
+  const { profile, cvData, posts, categories } = saved || {};
+  return {
+    profile: profile
+      ? withGithub(profile, initialProfile.github)
+      : initialProfile,
+    // The admin cannot edit these sections, so the code holds their current version.
+    cvData: cvData
+      ? {
+          ...cvData,
+          experiences: initialCVData.experiences,
+          certificates: initialCVData.certificates,
+          projects: mergeProjects(initialCVData.projects, cvData.projects),
+        }
+      : initialCVData,
+    posts: Array.isArray(posts) ? posts : initialPosts,
+    categories: Array.isArray(categories) ? categories : initialCategories,
+  };
 }

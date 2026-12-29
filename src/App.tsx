@@ -13,71 +13,26 @@ import { PostDetailView } from './components/PostDetailView';
 import { AdminLoginView } from './components/AdminLoginView';
 import { AdminDashboardView } from './components/AdminDashboardView';
 import { ProtectedAdminRoute } from './components/ProtectedAdminRoute';
-import {
-  initialProfile,
-  initialCategories,
-  initialPosts,
-  initialCVData,
-} from './data/portfolioData';
+import { initialProfile } from './data/portfolioData';
 import { projectPosts } from './data/projectPosts';
-import { mergePosts, mergeProjects, withGithub } from './utils/portfolioUtils';
+import { applySaved, mergePosts, SavedPortfolio, withGithub } from './utils/portfolioUtils';
+import { Location, parseLocation, pathFor } from './utils/routes';
+import { pageMeta } from './utils/seo';
 import { AppRoute, AuthUser, NavTab, Post, Profile, CVData } from './types';
 
-/** Article address in the hash, such as #/blog/my-article. */
-function parsePostSlug(): string {
-  const match = window.location.hash.match(/^#\/?blog\/([^/]+)\/?$/i);
-  if (!match) return '';
-  try {
-    return decodeURIComponent(match[1]);
-  } catch {
-    return '';
-  }
+const start = (): Location =>
+  typeof window === 'undefined'
+    ? { route: 'home', slug: '' }
+    : parseLocation(window.location.pathname, window.location.hash);
+
+interface AppProps {
+  /** Portfolio content included in the page when the site was built. */
+  saved?: SavedPortfolio | null;
+  /** Page to show when there is no browser address, which is the case during the build. */
+  initial?: Location;
 }
 
-function parseRouteFromLocation(): AppRoute {
-  if (typeof window === 'undefined') return 'home';
-  const pathname = window.location.pathname.replace(/\/+$/, '') || '/';
-  const hash = window.location.hash.replace(/^#\/?/, '').replace(/\/+$/, '');
-
-  const matchRoute = (segment: string): AppRoute | null => {
-    const clean = segment.toLowerCase();
-    if (clean === 'admin/login') return 'admin-login';
-    if (clean === 'admin' || clean.startsWith('admin/')) return 'admin';
-    if (clean === 'home' || clean === '') return 'home';
-    if (clean.startsWith('blog/')) return 'blog';
-    if (clean === 'projects' || clean === 'blog' || clean === 'cv' || clean === 'about' || clean === 'contact') {
-      return clean as NavTab;
-    }
-    return null;
-  };
-
-  if (pathname !== '/') {
-    const pathMatch = matchRoute(pathname.slice(1));
-    if (pathMatch) return pathMatch;
-  }
-
-  if (hash) {
-    const hashMatch = matchRoute(hash);
-    if (hashMatch) return hashMatch;
-  }
-
-  return 'home';
-}
-
-function routeToPath(route: AppRoute): string {
-  switch (route) {
-    case 'home':
-      return '/';
-    case 'admin-login':
-      return '/admin/login';
-    case 'admin':
-      return '/admin';
-    default:
-      return `/${route}`;
-  }
-}
-
-export default function App() {
+export default function App({ saved = null, initial }: AppProps) {
   // Theme state (UI preference only)
   const [darkMode, setDarkMode] = useState<boolean>(() => {
     if (typeof window !== 'undefined') {
@@ -89,11 +44,12 @@ export default function App() {
   });
 
   // Public portfolio state hydrated from server
-  const [profile, setProfile] = useState<Profile>(initialProfile);
-  const [cvData, setCvData] = useState<CVData>(initialCVData);
-  const [savedPosts, setPosts] = useState<Post[]>(initialPosts);
+  const [first] = useState(() => applySaved(saved));
+  const [profile, setProfile] = useState<Profile>(first.profile);
+  const [cvData, setCvData] = useState<CVData>(first.cvData);
+  const [savedPosts, setPosts] = useState<Post[]>(first.posts);
   const posts = useMemo(() => mergePosts(projectPosts, savedPosts), [savedPosts]);
-  const [categories, setCategories] = useState<string[]>(initialCategories);
+  const [categories, setCategories] = useState<string[]>(first.categories);
 
   // Only expose the dashboard after checking the active Supabase identity.
   const [authToken, setAuthToken] = useState<string | null>(null);
@@ -101,8 +57,8 @@ export default function App() {
   const [authChecking, setAuthChecking] = useState<boolean>(true);
 
   // Route & Filter states
-  const [currentRoute, setCurrentRoute] = useState<AppRoute>(() => parseRouteFromLocation());
-  const [postSlug, setPostSlug] = useState(() => parsePostSlug());
+  const [currentRoute, setCurrentRoute] = useState<AppRoute>(() => (initial ?? start()).route);
+  const [postSlug, setPostSlug] = useState(() => (initial ?? start()).slug);
   const activePost = postSlug ? posts.find((p) => p.slug === postSlug) || null : null;
   const [searchQuery, setSearchQuery] = useState('');
   const [selectedCategory, setSelectedCategory] = useState('All');
@@ -119,18 +75,11 @@ export default function App() {
       .then((res) => (res.ok ? res.json() : null))
       .then((data) => {
         if (!cancelled && data) {
-          if (data.profile) setProfile(withGithub(data.profile, initialProfile.github));
-          if (data.cvData) {
-            // The admin cannot edit these sections, so the code holds their current version.
-            setCvData({
-              ...data.cvData,
-              experiences: initialCVData.experiences,
-              certificates: initialCVData.certificates,
-              projects: mergeProjects(initialCVData.projects, data.cvData.projects),
-            });
-          }
-          if (Array.isArray(data.posts)) setPosts(data.posts);
-          if (Array.isArray(data.categories)) setCategories(data.categories);
+          const next = applySaved(data);
+          setProfile(next.profile);
+          setCvData(next.cvData);
+          setPosts(next.posts);
+          setCategories(next.categories);
         }
       })
       .catch(() => {
@@ -166,11 +115,27 @@ export default function App() {
     };
   }, [darkMode]);
 
+  // Move links shared earlier, such as #/projects, to the page's own address.
+  useEffect(() => {
+    if (!isAdminRoute && window.location.hash.startsWith('#/')) {
+      window.history.replaceState({}, '', pathFor(currentRoute, postSlug));
+    }
+  }, [currentRoute, postSlug, isAdminRoute]);
+
+  // Keep the tab title and the preferred address in step with the page.
+  useEffect(() => {
+    const meta = pageMeta(isAdminRoute ? 'home' : currentRoute, profile, activePost);
+    document.title = isAdminRoute ? `Admin | ${profile.name}` : meta.title;
+    document.querySelector('meta[name="description"]')?.setAttribute('content', meta.description);
+    document.querySelector('link[rel="canonical"]')?.setAttribute('href', meta.url);
+  }, [currentRoute, isAdminRoute, profile, activePost]);
+
   // Sync browser Back/Forward & direct hash navigation
   useEffect(() => {
     const syncFromBrowser = () => {
-      setPostSlug(parsePostSlug());
-      setCurrentRoute(parseRouteFromLocation());
+      const { route, slug } = start();
+      setPostSlug(slug);
+      setCurrentRoute(route);
     };
     window.addEventListener('popstate', syncFromBrowser);
     window.addEventListener('hashchange', syncFromBrowser);
@@ -183,7 +148,7 @@ export default function App() {
   const navigateTo = useCallback((route: AppRoute, replace = false, slug = '') => {
     setPostSlug(slug);
     setCurrentRoute(route);
-    const targetPath = import.meta.env.BASE_URL + '#' + routeToPath(route) + (slug ? '/' + encodeURIComponent(slug) : '');
+    const targetPath = pathFor(route, slug);
     if (window.location.pathname + window.location.hash !== targetPath) {
       if (replace) {
         window.history.replaceState({}, '', targetPath);
