@@ -234,6 +234,8 @@ export const initialCVData: CVData = {
     {
       name: 'SOTH Restaurant',
       title: 'Telegram Ordering & Kitchen Dashboard (2026)',
+      link: 'https://t.me/SOTH_RESTUARANT_BOT',
+      linkLabel: 'Open in Telegram',
       description: 'Restaurant ordering system built around a Telegram bot. Customers browse the menu, fill a cart, place and track orders in the chat, and pay cash on receipt. Staff use a private web dashboard to manage orders, dishes, stock and customers, with low-stock warnings and order updates sent through Telegram.',
       tech: ['Telegram Bot', 'Order Tracking', 'Stock Management', 'Supabase', 'Cloudflare Workers'],
     },
@@ -248,6 +250,8 @@ export const initialCVData: CVData = {
     {
       name: 'Haang (ហាង)',
       title: 'Restaurant Operating Platform • In Active Development',
+      link: 'https://haang.camboverse.world/',
+      linkLabel: 'Open Haang',
       description: 'Full-Stack Web Application for Restaurant Operations. Centralized platform designed for small-to-medium restaurant owners in Cambodia to streamline daily business workflows, real-time inventory management, automated menu updates, order tracking, and sales analytics.',
       tech: ['Full-Stack Web', 'Inventory Engine', 'Real-Time Analytics', 'Responsive UI'],
     },
