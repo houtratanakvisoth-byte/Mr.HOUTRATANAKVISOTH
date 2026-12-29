@@ -46,6 +46,7 @@ Student Hub is an independent project, not an official Ministry of Education web
     date: '2026-12-30',
     readTime: '2 min read',
     views: 0,
+    coverImage: '/assets/soth-restaurant-bot-cover.jpg',
     content: `Ordering food should not need another app. With **SOTH Restaurant**, customers order inside a Telegram chat, while staff manage everything from a private web dashboard.
 
 ### Ordering in the chat
@@ -63,7 +64,7 @@ Student Hub is an independent project, not an official Ministry of Education web
 ### Keeping orders correct
 The difficult part is what happens when things change while someone is ordering. At checkout, the system checks the stock and prices again. If a dish has sold out or a price has changed, the customer sees a message and can review the cart before ordering. Dishes are locked during checkout, so two customers cannot both buy the last portion.
 
-The system uses a Telegram bot, Supabase for data and server functions, and a dashboard on Cloudflare Workers. The dashboard is private and only for staff.`,
+The system uses a Telegram bot, Supabase for data and server functions, and a dashboard on Cloudflare Workers. The dashboard is private and only for staff. [Open the bot in Telegram](https://t.me/SOTH_RESTUARANT_BOT) to try it.`,
   },
   {
     id: 'project-soth-school-bot',
