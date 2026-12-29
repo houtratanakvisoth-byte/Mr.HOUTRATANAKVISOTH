@@ -234,10 +234,16 @@ export const initialCVData: CVData = {
     {
       name: 'SOTH Restaurant',
       title: 'Telegram Ordering & Kitchen Dashboard (2026)',
-      link: 'https://soth-restaurant.brongtthx.workers.dev/',
-      linkLabel: 'Open staff sign-in',
       description: 'Restaurant ordering system built around a Telegram bot. Customers browse the menu, fill a cart, place and track orders in the chat, and pay cash on receipt. Staff use a private web dashboard to manage orders, dishes, stock and customers, with low-stock warnings and order updates sent through Telegram.',
       tech: ['Telegram Bot', 'Order Tracking', 'Stock Management', 'Supabase', 'Cloudflare Workers'],
+    },
+    {
+      name: 'SOTH School Bot',
+      title: 'School Information Telegram Bot (2026)',
+      link: 'https://t.me/SOTHSCHOOLBOT',
+      linkLabel: 'Open in Telegram',
+      description: 'Telegram bot in Khmer and English for a school offering extra classes for Grades 7 to 12. Students and parents check subjects, study times and tuition fees, register for classes, and send questions to the school. Staff approve registrations, reply to messages and send announcements from a private web dashboard.',
+      tech: ['Telegram Bot', 'Khmer & English', 'Class Registration', 'Supabase', 'Cloudflare Workers'],
     },
     {
       name: 'Haang (ហាង)',
