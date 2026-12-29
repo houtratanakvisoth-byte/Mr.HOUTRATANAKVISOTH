@@ -190,11 +190,15 @@ export const BlogView: React.FC<BlogViewProps> = ({
                       <Clock className="h-3 w-3" />
                       {post.readTime}
                     </span>
-                    <span>•</span>
-                    <span className="flex items-center gap-1 text-[#A51C30] dark:text-rose-400 font-bold">
-                      <Eye className="h-3 w-3" />
-                      {post.views}
-                    </span>
+                    {post.views > 0 && (
+                      <>
+                        <span>•</span>
+                        <span className="flex items-center gap-1 text-[#A51C30] dark:text-rose-400 font-bold">
+                          <Eye className="h-3 w-3" />
+                          {post.views}
+                        </span>
+                      </>
+                    )}
                   </div>
 
                   <h2 className="mt-2 font-serif-academic text-lg font-bold text-slate-950 group-hover:text-[#A51C30] dark:text-amber-50 dark:group-hover:text-rose-400 transition-colors">

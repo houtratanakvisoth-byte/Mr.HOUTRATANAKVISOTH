@@ -1,6 +1,7 @@
 import test from 'node:test';
 import assert from 'node:assert/strict';
-import { isOnSite, mergeProjects } from './portfolioUtils';
+import { isOnSite, mergePosts, mergeProjects } from './portfolioUtils';
+import type { Post } from '../types';
 import { parseBlocks, parseInline } from './markdown';
 
 const project = (name: string, description = '') => ({ name, title: '', description, tech: [] });
@@ -9,6 +10,12 @@ test('mergeProjects prefers bundled details and keeps database-only projects', (
   const merged = mergeProjects([project('A', 'new'), project('B')], [project('A', 'old'), project('C')]);
   assert.deepEqual(merged.map((p) => p.name), ['A', 'B', 'C']);
   assert.equal(merged[0].description, 'new');
+});
+
+test('mergePosts adds bundled articles and lets a saved one replace them', () => {
+  const post = (slug: string, id: string) => ({ slug, id }) as Post;
+  const merged = mergePosts([post('a', 'code'), post('b', 'code')], [post('b', 'saved'), post('c', 'saved')]);
+  assert.deepEqual(merged.map((p) => p.slug + p.id), ['acode', 'bsaved', 'csaved']);
 });
 
 test('isOnSite accepts only the named site', () => {

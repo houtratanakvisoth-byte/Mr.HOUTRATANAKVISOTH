@@ -1,4 +1,4 @@
-import { CVData, Profile } from '../types';
+import { CVData, Post, Profile } from '../types';
 
 type Project = CVData['projects'][number];
 
@@ -9,6 +9,12 @@ type Project = CVData['projects'][number];
 export function mergeProjects(bundled: Project[], saved: Project[] = []): Project[] {
   const names = new Set(bundled.map((p) => p.name));
   return [...bundled, ...saved.filter((p) => !names.has(p.name))];
+}
+
+/** Articles from the code, then the saved ones. A saved article with the same slug wins. */
+export function mergePosts(bundled: Post[], saved: Post[]): Post[] {
+  const slugs = new Set(saved.map((p) => p.slug));
+  return [...bundled.filter((p) => !slugs.has(p.slug)), ...saved];
 }
 
 /** True when the address is on the given site, so a link is never labelled as a site it does not open. */

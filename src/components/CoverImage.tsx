@@ -23,5 +23,6 @@ export const CoverImage: React.FC<CoverImageProps> = ({ src, alt, label, classNa
       </div>
     );
   }
-  return <img src={src} alt={alt} className={className} onError={() => setFailed(true)} />;
+  const address = src.startsWith('/assets/') ? import.meta.env.BASE_URL + src.slice(1) : src;
+  return <img src={address} alt={alt} className={className} onError={() => setFailed(true)} />;
 };

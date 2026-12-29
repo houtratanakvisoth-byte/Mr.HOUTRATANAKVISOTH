@@ -1,5 +1,5 @@
 import { admin, auth, blogApi } from './cloud';
-import React, { useState, useEffect, useCallback, useRef } from 'react';
+import React, { useState, useEffect, useCallback, useMemo, useRef } from 'react';
 import { Header } from './components/Header';
 import { Sidebar } from './components/Sidebar';
 import { Footer } from './components/Footer';
@@ -19,7 +19,8 @@ import {
   initialPosts,
   initialCVData,
 } from './data/portfolioData';
-import { mergeProjects, withGithub } from './utils/portfolioUtils';
+import { projectPosts } from './data/projectPosts';
+import { mergePosts, mergeProjects, withGithub } from './utils/portfolioUtils';
 import { AppRoute, AuthUser, NavTab, Post, Profile, CVData } from './types';
 
 /** Article address in the hash, such as #/blog/my-article. */
@@ -90,7 +91,8 @@ export default function App() {
   // Public portfolio state hydrated from server
   const [profile, setProfile] = useState<Profile>(initialProfile);
   const [cvData, setCvData] = useState<CVData>(initialCVData);
-  const [posts, setPosts] = useState<Post[]>(initialPosts);
+  const [savedPosts, setPosts] = useState<Post[]>(initialPosts);
+  const posts = useMemo(() => mergePosts(projectPosts, savedPosts), [savedPosts]);
   const [categories, setCategories] = useState<string[]>(initialCategories);
 
   // Only expose the dashboard after checking the active Supabase identity.
@@ -339,7 +341,7 @@ export default function App() {
                   authUser={authUser}
                   authToken={authToken}
                   profile={profile}
-                  posts={posts}
+                  posts={savedPosts}
                   categories={categories}
                   onPortfolioUpdated={handlePortfolioUpdated}
                   onLogout={handleLogout}

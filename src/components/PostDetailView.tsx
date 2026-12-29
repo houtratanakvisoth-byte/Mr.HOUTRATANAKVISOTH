@@ -67,11 +67,15 @@ export const PostDetailView: React.FC<PostDetailViewProps> = ({
             <Clock className="h-3.5 w-3.5 text-[#A51C30]" />
             {post.readTime}
           </span>
-          <span>•</span>
-          <span className="flex items-center gap-1 text-[#A51C30] font-bold">
-            <Eye className="h-3.5 w-3.5" />
-            {post.views} views
-          </span>
+          {post.views > 0 && (
+            <>
+              <span>•</span>
+              <span className="flex items-center gap-1 text-[#A51C30] font-bold">
+                <Eye className="h-3.5 w-3.5" />
+                {post.views} views
+              </span>
+            </>
+          )}
         </div>
 
         {/* Title in Collegiate Serif */}
