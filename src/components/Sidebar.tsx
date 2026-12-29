@@ -2,6 +2,7 @@ import { blogApi } from '../cloud';
 import React, { useState } from 'react';
 import { ChevronRight, CheckCircle2, Shield, Award, Sparkles } from 'lucide-react';
 import { Profile, Post, NavTab } from '../types';
+import { SiteLink } from './SiteLink';
 import { getCategoriesWithCounts, getTagsWithCounts, sortPosts } from '../utils/blogUtils';
 
 interface SidebarProps {
@@ -96,13 +97,14 @@ export const Sidebar: React.FC<SidebarProps> = ({
             {profile.bioShort}
           </p>
 
-          <button
-            onClick={() => onSelectTab('cv')}
+          <SiteLink
+            to="cv"
+            onNavigate={() => onSelectTab('cv')}
             className="comic-btn mt-4 inline-flex w-full items-center justify-center rounded-xl bg-amber-300 px-4 py-2 text-xs font-black text-slate-950 hover:bg-amber-400 dark:bg-amber-400 dark:text-slate-950"
           >
             <Shield className="h-3.5 w-3.5 mr-1.5 text-[#A51C30]" />
             <span>Examine Curriculum Vitae</span>
-          </button>
+          </SiteLink>
         </div>
       </div>
 
@@ -161,7 +163,7 @@ export const Sidebar: React.FC<SidebarProps> = ({
                   #{idx + 1}
                 </span>
                 <h4 className="text-xs font-bold text-slate-900 line-clamp-2 group-hover:text-[#A51C30] dark:text-slate-100 dark:group-hover:text-rose-400">
-                  {post.title}
+                  <SiteLink to="blog" slug={post.slug} onNavigate={() => onSelectPost(post)}>{post.title}</SiteLink>
                 </h4>
               </div>
               <div className="mt-1 flex items-center gap-2 pl-7 text-[11px] font-medium text-slate-500 dark:text-slate-400">

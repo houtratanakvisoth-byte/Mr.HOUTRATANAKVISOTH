@@ -1,6 +1,7 @@
 import React from 'react';
 import { ArrowRight, BookOpen, FolderKanban, FileText, Bookmark, Sparkles, Award } from 'lucide-react';
 import { CoverImage } from './CoverImage';
+import { SiteLink } from './SiteLink';
 import { Profile, Post, NavTab } from '../types';
 
 interface HomeViewProps {
@@ -44,6 +45,7 @@ export const HomeView: React.FC<HomeViewProps> = ({
 
           {/* Heading in Prestige Collegiate Serif */}
           <h1 className="font-serif-academic text-3xl font-extrabold tracking-tight text-slate-950 sm:text-4xl md:text-5xl dark:text-amber-50 leading-[1.12]">
+            <span className="mb-2 block text-xl font-bold text-[#A51C30] sm:text-2xl dark:text-rose-400">{profile.name}</span>
             {profile.tagline || 'Veritas in Code: Engineering, Systems & Real-World Solutions'}
           </h1>
 
@@ -54,29 +56,32 @@ export const HomeView: React.FC<HomeViewProps> = ({
 
           {/* Action Buttons: Comic Neo-Brutalist Buttons */}
           <div className="flex flex-wrap items-center gap-3 pt-2">
-            <button
-              onClick={() => onSelectTab('blog')}
+            <SiteLink
+              to="blog"
+              onNavigate={() => onSelectTab('blog')}
               className="comic-btn inline-flex items-center gap-2 rounded-xl bg-[#A51C30] px-5 py-2.5 text-xs sm:text-sm font-black text-amber-50 tracking-wide hover:bg-[#8A1526]"
             >
               <BookOpen className="h-4 w-4 text-amber-300" />
               <span>READ THE CHRONICLES</span>
-            </button>
+            </SiteLink>
 
-            <button
-              onClick={() => onSelectTab('projects')}
+            <SiteLink
+              to="projects"
+              onNavigate={() => onSelectTab('projects')}
               className="comic-btn inline-flex items-center gap-2 rounded-xl bg-amber-300 px-5 py-2.5 text-xs sm:text-sm font-black text-slate-950 hover:bg-amber-400"
             >
               <FolderKanban className="h-4 w-4 text-[#A51C30]" />
               <span>SEE MY PROJECTS</span>
-            </button>
+            </SiteLink>
 
-            <button
-              onClick={() => onSelectTab('cv')}
+            <SiteLink
+              to="cv"
+              onNavigate={() => onSelectTab('cv')}
               className="comic-btn inline-flex items-center gap-2 rounded-xl bg-white px-5 py-2.5 text-xs sm:text-sm font-black text-slate-950 hover:bg-amber-50 dark:bg-slate-800 dark:text-amber-100"
             >
               <FileText className="h-4 w-4 text-[#A51C30]" />
               <span>INSPECT CURRICULUM VITAE</span>
-            </button>
+            </SiteLink>
           </div>
 
           {/* Quick Categories Bar with Comic Pill Tags */}
@@ -109,13 +114,14 @@ export const HomeView: React.FC<HomeViewProps> = ({
                 LATEST PRODUCTION BATTLE
               </h2>
             </div>
-            <button
-              onClick={() => onSelectTab('blog')}
+            <SiteLink
+              to="blog"
+              onNavigate={() => onSelectTab('blog')}
               className="group flex items-center gap-1 text-xs font-black text-[#A51C30] hover:underline dark:text-rose-400"
             >
               <span>View all issues</span>
               <ArrowRight className="h-3.5 w-3.5 transition-transform group-hover:translate-x-1" />
-            </button>
+            </SiteLink>
           </div>
 
           <article
@@ -141,7 +147,7 @@ export const HomeView: React.FC<HomeViewProps> = ({
 
               <div className="absolute bottom-4 left-4 right-4 sm:bottom-6 sm:left-6 sm:right-6">
                 <h3 className="font-serif-academic text-xl font-extrabold text-amber-50 sm:text-2xl md:text-3xl leading-snug drop-shadow-sm group-hover:text-amber-200 transition-colors">
-                  {featuredPost.title}
+                  <SiteLink to="blog" slug={featuredPost.slug} onNavigate={() => onSelectPost(featuredPost)}>{featuredPost.title}</SiteLink>
                 </h3>
                 <div className="mt-2 flex flex-wrap items-center gap-3 text-xs font-bold text-amber-200/90">
                   <span>DISPATCHED: {featuredPost.date}</span>
@@ -201,7 +207,7 @@ export const HomeView: React.FC<HomeViewProps> = ({
                   </div>
 
                   <h3 className="mt-2 font-serif-academic text-base sm:text-lg font-bold text-slate-950 group-hover:text-[#A51C30] dark:text-amber-50 dark:group-hover:text-rose-400 transition-colors">
-                    {post.title}
+                    <SiteLink to="blog" slug={post.slug} onNavigate={() => onSelectPost(post)}>{post.title}</SiteLink>
                   </h3>
 
                   <p className="mt-2 text-xs sm:text-sm text-slate-700 font-medium line-clamp-2 dark:text-slate-300 leading-relaxed">

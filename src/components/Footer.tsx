@@ -1,5 +1,6 @@
 import React from 'react';
 import { NavTab, Profile } from '../types';
+import { SiteLink } from './SiteLink';
 import { Linkedin, Github, Mail, Shield } from 'lucide-react';
 
 import { isOnSite } from '../utils/portfolioUtils';
@@ -52,44 +53,49 @@ export const Footer: React.FC<FooterProps> = ({
             </h3>
             <ul className="mt-4 space-y-2 text-xs font-bold">
               <li>
-                <button
-                  onClick={() => onSelectTab('blog')}
+                <SiteLink
+                  to="blog"
+                  onNavigate={() => onSelectTab('blog')}
                   className="text-slate-700 hover:text-[#A51C30] dark:text-slate-300 dark:hover:text-rose-400"
                 >
                   All Chronicles & Dispatches
-                </button>
+                </SiteLink>
               </li>
               <li>
-                <button
-                  onClick={() => onSelectTab('projects')}
+                <SiteLink
+                  to="projects"
+                  onNavigate={() => onSelectTab('projects')}
                   className="text-slate-700 hover:text-[#A51C30] dark:text-slate-300 dark:hover:text-rose-400"
                 >
                   Projects
-                </button>
+                </SiteLink>
               </li>
               <li>
-                <button
-                  onClick={() => onSelectTab('cv')}
+                <SiteLink
+                  to="cv"
+                  onNavigate={() => onSelectTab('cv')}
                   className="text-slate-700 hover:text-[#A51C30] dark:text-slate-300 dark:hover:text-rose-400"
                 >
                   Curriculum Vitae
-                </button>
+                </SiteLink>
               </li>
               <li>
-                <button
-                  onClick={() => onSelectTab('about')}
+                <SiteLink
+                  to="about"
+                  onNavigate={() => onSelectTab('about')}
                   className="text-slate-700 hover:text-[#A51C30] dark:text-slate-300 dark:hover:text-rose-400"
                 >
                   Academic Philosophy
-                </button>
+                </SiteLink>
               </li>
               <li>
-                <button
-                  onClick={() => onSelectTab('contact')}
+                <SiteLink
+                  to="contact"
+                  onNavigate={() => onSelectTab('contact')}
                   className="text-slate-700 hover:text-[#A51C30] dark:text-slate-300 dark:hover:text-rose-400"
                 >
                   Initiate Correspondence
-                </button>
+                </SiteLink>
               </li>
               {isAdmin && onSelectAdmin && (
                 <li>

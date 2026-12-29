@@ -1,5 +1,6 @@
 import React from 'react';
 import { Profile, NavTab } from '../types';
+import { SiteLink } from './SiteLink';
 import { ArrowRight, CheckCircle2, Globe, Smartphone, Database, ShieldCheck } from 'lucide-react';
 
 interface AboutViewProps {
@@ -26,13 +27,14 @@ export const AboutView: React.FC<AboutViewProps> = ({ profile, onSelectTab }) =>
           </p>
 
           <div className="pt-2">
-            <button
-              onClick={() => onSelectTab('contact')}
+            <SiteLink
+              to="contact"
+              onNavigate={() => onSelectTab('contact')}
               className="comic-btn inline-flex items-center gap-2 rounded-xl bg-[#A51C30] px-5 py-2.5 text-xs sm:text-sm font-black text-amber-50 tracking-wider hover:bg-[#8A1526]"
             >
               <span>INITIATE CONTACT DISPATCH</span>
               <ArrowRight className="h-4 w-4 text-amber-300" />
-            </button>
+            </SiteLink>
           </div>
         </div>
       </section>

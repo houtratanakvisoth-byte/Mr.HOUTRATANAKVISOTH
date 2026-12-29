@@ -55,10 +55,10 @@ export const CVView: React.FC<CVViewProps> = ({ profile, cvData }) => {
                   {profile.email}
                 </a>
               </div>
-              <div className="flex items-center gap-1.5">
+              {profile.phone && <div className="flex items-center gap-1.5">
                 <Phone className="h-3.5 w-3.5 text-[#A51C30]" />
                 <span>{profile.phone}</span>
-              </div>
+              </div>}
               <div className="flex items-center gap-1.5">
                 <MapPin className="h-3.5 w-3.5 text-[#A51C30]" />
                 <span>{profile.location}</span>
