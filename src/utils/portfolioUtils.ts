@@ -38,6 +38,12 @@ export function withSocialLinks(profile: Profile, bundled: Profile): Profile {
   };
 }
 
+/** The saved CV still names the old portfolio, so take that line from the code. */
+function withCurrentSite(rows: CVData['personalData'] = []): CVData['personalData'] {
+  const current = initialCVData.personalData.find((row) => row.label === 'Portfolio & Web Platform');
+  return rows.map((row) => (current && row.label === current.label ? current : row));
+}
+
 /** Content saved in the database. */
 export interface SavedPortfolio {
   profile?: Profile;
@@ -57,6 +63,7 @@ export function applySaved(saved: SavedPortfolio | null) {
     cvData: cvData
       ? {
           ...cvData,
+          personalData: withCurrentSite(cvData.personalData),
           experiences: initialCVData.experiences,
           certificates: initialCVData.certificates,
           projects: mergeProjects(initialCVData.projects, cvData.projects),

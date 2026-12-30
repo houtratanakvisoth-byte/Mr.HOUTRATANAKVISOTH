@@ -105,7 +105,11 @@ export const CVView: React.FC<CVViewProps> = ({ profile, cvData }) => {
                 {item.label}
               </span>
               <span className="sm:col-span-2 text-slate-950 dark:text-slate-100 font-bold">
-                {item.value}
+                {item.value.startsWith('https://') ? (
+                  <a href={toSafeUrl(item.value)} className="break-all underline hover:text-[#A51C30] dark:hover:text-rose-400">
+                    {item.value.replace(/^https:\/\//, '').replace(/\/$/, '')}
+                  </a>
+                ) : item.value}
               </span>
             </div>
           ))}

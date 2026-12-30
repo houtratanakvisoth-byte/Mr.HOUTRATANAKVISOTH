@@ -187,7 +187,7 @@ export const initialCVData: CVData = {
     { label: 'Location & Residence', value: 'Phnom Penh, Cambodia' },
     { label: 'Electronic Mail', value: 'houtratanakvisoth@gmail.com' },
     { label: 'Telephone Contact', value: '+855 977499016' },
-    { label: 'Portfolio & Web Platform', value: 'mr-soth-cvs.pages.dev' },
+    { label: 'Portfolio & Web Platform', value: 'https://houtratanakvisoth-byte.github.io/Mr.HOUTRATANAKVISOTH/' },
     { label: 'National Exam Distinction', value: '100% Bac II Student Pass Rate in Advanced Mathematics' },
   ],
   skills: [
