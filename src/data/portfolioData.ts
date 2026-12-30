@@ -216,6 +216,12 @@ export const initialCVData: CVData = {
       description: 'Design and deliver comprehensive mathematics curricula for Grade 12 students preparing for the Cambodian National High School Examination (Bac II), focusing on calculus, probability, geometry, and algebra. Achieved an outstanding 100% pass rate among all enrolled students in the 2026 Bac II National Examination, with top-tier individual subject scores. Develop original practice exams, problem sets, and interactive learning frameworks. Conduct bi-weekly evaluations and customized 1-on-1 mentorship.',
     },
     {
+      period: 'December 2026',
+      role: 'Volunteer Master of Ceremonies (MC)',
+      company: 'Team AXIOM • Stars & Stories 2026, National University of Management',
+      description: 'Volunteered as an MC and as a member of the Event & Logistics Team for Stars & Stories 2026, a student-organized charity event at the NUM Veal Sbov campus with stargazing, live music, traditional Khmer games and more. The event sold tickets, with 75% of the money going to children in need in Kampong Cham Province.',
+    },
+    {
       period: '2025',
       role: 'Marketing & Commercial Strategy Intern',
       company: 'Spring Corporate Internship Program • Phnom Penh, Cambodia',
