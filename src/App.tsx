@@ -15,7 +15,7 @@ import { AdminDashboardView } from './components/AdminDashboardView';
 import { ProtectedAdminRoute } from './components/ProtectedAdminRoute';
 import { initialProfile } from './data/portfolioData';
 import { projectPosts } from './data/projectPosts';
-import { applySaved, mergePosts, SavedPortfolio, withGithub } from './utils/portfolioUtils';
+import { applySaved, mergePosts, SavedPortfolio, withSocialLinks } from './utils/portfolioUtils';
 import { Location, parseLocation, pathFor } from './utils/routes';
 import { pageMeta } from './utils/seo';
 import { AppRoute, AuthUser, NavTab, Post, Profile, CVData } from './types';
@@ -234,7 +234,7 @@ export default function App({ saved = null, initial }: AppProps) {
 
   const handlePortfolioUpdated = useCallback(
     (update: { profile?: Profile; posts?: Post[]; categories?: string[] }) => {
-      if (update.profile) setProfile(withGithub(update.profile, initialProfile.github));
+      if (update.profile) setProfile(withSocialLinks(update.profile, initialProfile));
       if (update.posts) setPosts(update.posts);
       if (update.categories) setCategories(update.categories);
     },

@@ -1,7 +1,7 @@
 import test from 'node:test';
 import assert from 'node:assert/strict';
-import { isOnSite, mergePosts, mergeProjects } from './portfolioUtils';
-import type { Post } from '../types';
+import { isOnSite, mergePosts, mergeProjects, withSocialLinks } from './portfolioUtils';
+import type { Post, Profile } from '../types';
 import { parseBlocks, parseInline } from './markdown';
 
 const project = (name: string, description = '') => ({ name, title: '', description, tech: [] });
@@ -33,4 +33,13 @@ test('parseBlocks groups lists and keeps an unclosed code block', () => {
 test('parseInline reads bold, code and links', () => {
   assert.deepEqual(parseInline('a **b** `c` [d](https://e.f)').map((p) => p.type),
     ['text', 'bold', 'text', 'code', 'text', 'link']);
+});
+
+test('withSocialLinks keeps real saved links and replaces others', () => {
+  const bundled = { github: 'https://github.com/a', linkedin: 'https://www.linkedin.com/in/a' } as Profile;
+  const old = withSocialLinks({ github: '', linkedin: 'mr-soth-cvs.pages.dev' } as Profile, bundled);
+  assert.equal(old.linkedin, bundled.linkedin);
+  assert.equal(old.github, bundled.github);
+  const saved = withSocialLinks({ github: 'https://github.com/b', linkedin: 'https://www.linkedin.com/in/b' } as Profile, bundled);
+  assert.equal(saved.linkedin, 'https://www.linkedin.com/in/b');
 });

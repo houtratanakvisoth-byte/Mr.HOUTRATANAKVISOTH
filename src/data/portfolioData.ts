@@ -13,7 +13,7 @@ export const initialProfile: Profile = {
   experienceYears: '2025 – Present',
   email: 'houtratanakvisoth@gmail.com',
   phone: '+855 977499016',
-  linkedin: 'mr-soth-cvs.pages.dev',
+  linkedin: 'https://www.linkedin.com/in/hout-ratanakvisoth-b8574a459/',
   github: 'https://github.com/houtratanakvisoth-byte',
 };
 

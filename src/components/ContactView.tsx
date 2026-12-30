@@ -209,7 +209,7 @@ export const ContactView: React.FC<ContactViewProps> = ({ profile }) => {
                 className="mt-1 font-bold text-slate-950 hover:text-[#A51C30] dark:text-white dark:hover:text-rose-400 flex items-center gap-1.5"
               >
                 <Linkedin className="h-3.5 w-3.5 text-[#A51C30]" />
-                <span>{profile.linkedin}</span>
+                <span className="min-w-0 break-all">{profile.linkedin.replace(/^https?:\/\/(www\.)?/, '').replace(/\/$/, '')}</span>
               </a>
             </li>
 
