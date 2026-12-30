@@ -29,8 +29,13 @@ export function isOnSite(address: string | undefined, site: string): boolean {
   }
 }
 
-export function withGithub(profile: Profile, fallback: string): Profile {
-  return isOnSite(profile.github, 'github.com') ? profile : { ...profile, github: fallback };
+/** Uses the bundled GitHub or LinkedIn address when the saved one is not on that site. */
+export function withSocialLinks(profile: Profile, bundled: Profile): Profile {
+  return {
+    ...profile,
+    github: isOnSite(profile.github, 'github.com') ? profile.github : bundled.github,
+    linkedin: isOnSite(profile.linkedin, 'linkedin.com') ? profile.linkedin : bundled.linkedin,
+  };
 }
 
 /** Content saved in the database. */
@@ -46,7 +51,7 @@ export function applySaved(saved: SavedPortfolio | null) {
   const { profile, cvData, posts, categories } = saved || {};
   return {
     profile: profile
-      ? withGithub(profile, initialProfile.github)
+      ? withSocialLinks(profile, initialProfile)
       : initialProfile,
     // The admin cannot edit these sections, so the code holds their current version.
     cvData: cvData
