@@ -97,4 +97,32 @@ School staff use a private web dashboard to review registrations, answer message
 
 The bot uses Supabase for data and server functions, and its dashboard runs on Cloudflare Workers. [Open the bot in Telegram](https://t.me/SOTHSCHOOLBOT) to try it.`,
   },
+  {
+    id: 'project-stars-and-stories',
+    slug: 'stars-and-stories-2026-volunteer-mc',
+    title: 'Stars & Stories 2026: Volunteering as an MC for a Charity Stargazing Night',
+    excerpt: 'How Team AXIOM, a group of students at the National University of Management, turned a night of stargazing into support for children in need.',
+    category: 'Community',
+    tags: ['volunteering', 'charity', 'publicspeaking', 'events'],
+    date: '2026-12-30',
+    readTime: '2 min read',
+    views: 0,
+    content: `In December 2026, Hout Ratanakvisoth volunteered as a Master of Ceremonies (MC) at **Stars & Stories 2026**, a charity stargazing night at the National University of Management (NUM) campus in Veal Sbov. The event was organized by **Team AXIOM**, a group of NUM students.
+
+### A night under the stars
+Stargazing was the heart of the event, but there was much more to do:
+- **Stargazing**: guests looked at the night sky through a telescope.
+- **Music**: a DJ and live acoustic performances.
+- **Traditional Khmer games**: familiar games to play with friends and family.
+- **Food and shopping**: booths selling food and other products.
+- **Film**: a horror movie screening.
+
+### Why it mattered
+Stars & Stories was made to help others. The team sold tickets, and 75% of the money goes to children in need in Kampong Cham Province. Team AXIOM's goal was to support about 230 children at Prek Kruos Primary School.
+
+### The volunteer role
+Hout Ratanakvisoth was an MC for the event and also a member of its **Event & Logistics Team**, which Team AXIOM introduced in October 2026.
+
+See more from the organizers on the [Team AXIOM Facebook page](https://www.facebook.com/people/Axiomofficial/61594559619904/).`,
+  },
 ];
