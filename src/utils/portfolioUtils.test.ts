@@ -1,7 +1,7 @@
 import test from 'node:test';
 import assert from 'node:assert/strict';
-import { isOnSite, mergePosts, mergeProjects, withSocialLinks } from './portfolioUtils';
-import type { Post, Profile } from '../types';
+import { applySaved, isOnSite, mergePosts, mergeProjects, withSocialLinks } from './portfolioUtils';
+import type { CVData, Post, Profile } from '../types';
 import { parseBlocks, parseInline } from './markdown';
 
 const project = (name: string, description = '') => ({ name, title: '', description, tech: [] });
@@ -42,4 +42,11 @@ test('withSocialLinks keeps real saved links and replaces others', () => {
   assert.equal(old.github, bundled.github);
   const saved = withSocialLinks({ github: 'https://github.com/b', linkedin: 'https://www.linkedin.com/in/b' } as Profile, bundled);
   assert.equal(saved.linkedin, 'https://www.linkedin.com/in/b');
+});
+
+test('applySaved replaces the old portfolio address and keeps other saved rows', () => {
+  const personalData = [{ label: 'Full Name', value: 'X' }, { label: 'Portfolio & Web Platform', value: 'mr-soth-cvs.pages.dev' }];
+  const rows = applySaved({ cvData: { personalData, projects: [] } as unknown as CVData }).cvData.personalData;
+  assert.equal(rows[0].value, 'X');
+  assert.match(rows[1].value, /^https:\/\/houtratanakvisoth-byte\.github\.io\//);
 });
